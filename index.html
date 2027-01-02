@@ -231,7 +231,7 @@
               👥 <span id="topPlayerCountText">4 Players</span>
             </button>
             <span id="headerMatchBadge" class="inline-flex items-center text-[9px] font-extrabold px-2 py-0.5 neo-pill bg-[#69db7c] text-[#14141f] leading-none">
-              ✅ 4R
+              ✅ 4P
             </span>
           </div>
         </div>
@@ -268,6 +268,12 @@
     <!-- SCROLLABLE APP VIEWPORT -->
     <main class="app-scroll no-scrollbar">
 
+      <!-- INLINE TOAST NOTICE BANNER (REPLACES alert()) -->
+      <div id="toastBanner" class="hidden mb-3 neo-card p-3 bg-[#ffd93d] text-[#14141f] flex items-center justify-between gap-2 text-xs font-extrabold animate-pop">
+        <span id="toastMessage"></span>
+        <button type="button" onclick="hideToast()" class="px-2 py-0.5 rounded-lg bg-white border-2 border-[#14141f] text-[10px] font-black shrink-0">OK</button>
+      </div>
+
       <!-- MISMATCH WARNING BANNER -->
       <div id="mismatchBanner" class="hidden mb-4 neo-card p-3.5 bg-[#ffa94d] text-[#14141f] flex flex-col gap-2.5 animate-slideUp">
         <div class="flex items-start gap-2">
@@ -285,6 +291,35 @@
 
       <!-- ==================== TAB 1: PLAY ==================== -->
       <section id="tab-play" class="tab-panel space-y-4 animate-slideUp">
+
+        <!-- ROUND TIMER CARD -->
+        <div id="playTimerCard" class="neo-card p-3.5 bg-[#fff3c4] dark:bg-[#242438]">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg leading-none">⏱️</span>
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 leading-none">Round Timer</p>
+                <p id="timerDisplay" class="font-game text-2xl font-bold leading-tight text-[#14141f] dark:text-[#ffd93d]">00:45</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnTimerToggle" type="button" class="neo-btn px-3 py-2 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs flex items-center gap-1">
+                <span id="timerToggleIcon">▶️</span>
+                <span id="timerToggleText">Start</span>
+              </button>
+              <button id="btnTimerReset" type="button" title="Reset Timer" class="neo-btn px-2.5 py-2 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
+                🔄
+              </button>
+              <button type="button" onclick="switchTab('roles')" title="Edit Timer in Roles" class="neo-btn px-2.5 py-2 bg-[#b197fc] text-[#14141f] font-game font-bold text-xs">
+                ⚙️
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-3 rounded-full bg-white dark:bg-[#14141f] border-[2px] border-[#14141f] dark:border-[#f5f5f5] overflow-hidden">
+            <div id="timerProgressBar" class="h-full bg-[#69db7c] transition-all duration-300" style="width: 100%;"></div>
+          </div>
+        </div>
+
         <div class="neo-card p-4">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <span class="neo-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-[#b197fc] text-[#14141f]">
@@ -475,1643 +510,1891 @@
 
       <!-- ==================== TAB 4: ROLES ==================== -->
       <section id="tab-roles" class="tab-panel hidden space-y-4 animate-slideUp">
-        <div class="neo-card p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
+        <!-- ROUND TIMER EDITOR -->
+        <div class="neo-card p-4 bg-[#fff3c4] dark:bg-[#242438] space-y-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-game text-xl font-bold flex items-center gap-1.5">
-                <span>🎭</span> Add Custom Role
+              <h2 class="font-game text-lg font-bold flex items-center gap-1.5">
+                <span>⏱️</span> Round Timer Editor
               </h2>
               <p class="text-xs font-bold text-zinc-600 dark:text-zinc-300">
-                Create extra roles alongside Kallan, Police, King & Minister.
+                Customize the countdown timer shown on the Play screen.
               </p>
             </div>
-            <button id="btnRestoreRoles" type="button" class="neo-btn px-2.5 py-1.5 bg-zinc-200 dark:bg-zinc-700 text-[#14141f] dark:text-white font-game font-bold text-xs shrink-0">
-              Reset Defaults
+            <label class="inline-flex items-center gap-1.5 text-xs font-extrabold cursor-pointer shrink-0">
+              <input id="timerEnabledToggle" type="checkbox" class="w-4 h-4 accent-[#69db7c]" checked />
+              <span>Enabled</span>
+            </label>
+          </div>
+
+          <div class="flex items-end gap-2">
+            <div class="flex-1">
+              <label for="timerDurationInput" class="block text-[10px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300 mb-1">
+                Duration (seconds)
+              </label>
+              <input id="timerDurationInput" type="number" min="5" max="600" value="45"
+                class="neo-input w-full px-3 py-2 text-sm font-extrabold text-center" />
+            </div>
+            <button id="btnSaveTimerDuration" type="button" class="neo-btn px-4 py-2 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs shrink-0">
+              Save Timer
             </button>
           </div>
 
-          <form id="addRoleForm" class="space-y-3">
-            <div class="grid grid-cols-4 gap-2">
-              <div class="col-span-1">
-                <label class="text-[11px] font-extrabold block mb-1">Emoji</label>
-                <input id="newRoleEmoji" type="text" maxlength="4" value="🃏"
-                  class="neo-input w-full px-2 py-2 text-center text-lg font-bold" />
-              </div>
-              <div class="col-span-3">
-                <label class="text-[11px] font-extrabold block mb-1">Role Name</label>
-                <input id="newRoleName" type="text" maxlength="20" placeholder="e.g. Bodyguard, Thief..."
-                  class="neo-input w-full px-3 py-2 text-sm font-bold" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[11px] font-extrabold block mb-1">Default Points</label>
-                <input id="newRolePoints" type="number" step="50" value="300"
-                  class="neo-input w-full px-3 py-2 text-sm font-extrabold" />
-              </div>
-              <div>
-                <label class="text-[11px] font-extrabold block mb-1">Flat Color</label>
-                <select id="newRoleColor" class="neo-input w-full px-3 py-2 text-sm font-bold">
-                  <option value="purple">Grape Purple</option>
-                  <option value="orange">Tangerine</option>
-                  <option value="pink">Bubblegum</option>
-                  <option value="yellow">Canary Yellow</option>
-                  <option value="blue">Sky Blue</option>
-                  <option value="green">Mint Green</option>
-                  <option value="coral">Hot Coral</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="neo-btn w-full py-2.5 bg-[#b197fc] text-[#14141f] font-game font-bold text-sm">
-              + Add Custom Role
-            </button>
-          </form>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-timer-preset="15" class="timer-preset-btn neo-btn px-2.5 py-1 bg-white dark:bg-[#1e1e2e] text-[#14141f] dark:text-white text-xs font-extrabold">15s</button>
+            <button type="button" data-timer-preset="30" class="timer-preset-btn neo-btn px-2.5 py-1 bg-white dark:bg-[#1e1e2e] text-[#14141f] dark:text-white text-xs font-extrabold">30s</button>
+            <button type="button" data-timer-preset="45" class="timer-preset-btn neo-btn px-2.5 py-1 bg-[#ffd93d] text-[#14141f] text-xs font-extrabold">45s</button>
+            <button type="button" data-timer-preset="60" class="timer-preset-btn neo-btn px-2.5 py-1 bg-white dark:bg-[#1e1e2e] text-[#14141f] dark:text-white text-xs font-extrabold">60s</button>
+            <button type="button" data-timer-preset="90" class="timer-preset-btn neo-btn px-2.5 py-1 bg-white dark:bg-[#1e1e2e] text-[#14141f] dark:text-white text-xs font-extrabold">90s</button>
+          </div>
         </div>
 
         <div class="neo-card p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h3 class="font-game text-base font-bold">Game Roles</h3>
-            <span id="rolesActiveBadge" class="neo-pill px-2.5 py-0.5 text-[11px] font-extrabold bg-[#69db7c] text-[#14141f]">
-              4 Active
-            </span>
+          <div class="flex flex-col gap-2.5 mb-4">
+            <div>
+              <h2 class="font-game text-xl font-bold flex items-center gap-1.5">
+                <span>🎭</span> Roles & Points
+              </h2>
+              <p class="text-xs font-bold text-zinc-600 dark:text-zinc-300">
+                Customize base points & Police-catch / Kallan-escape bonuses.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnAutoMatchRoles" type="button" class="neo-btn py-2 px-2.5 bg-[#4dabf7] text-[#14141f] font-game font-bold text-xs">
+                ✨ Auto-Match
+              </button>
+              <button id="btnDefaultRoles" type="button" class="neo-btn py-2 px-2.5 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
+                🔄 Defaults
+              </button>
+            </div>
           </div>
-          <div id="rolesList" class="space-y-2.5"></div>
+
+          <div id="rolesList" class="space-y-3 mb-5"></div>
+
+          <div class="pt-4 border-t-[3px] border-[#14141f] dark:border-[#f5f5f5]">
+            <h3 class="font-game text-sm font-bold mb-2.5 flex items-center gap-1.5">
+              <span>➕</span> Add Custom Role
+            </h3>
+            <form id="addCustomRoleForm" class="space-y-2.5">
+              <div class="flex gap-2">
+                <input id="customRoleEmoji" type="text" maxlength="4" value="🕵️" aria-label="Role Emoji"
+                  class="neo-input w-14 text-center py-2 text-lg shrink-0" />
+                <input id="customRoleName" type="text" maxlength="20" placeholder="Role name (e.g. Detective)"
+                  class="neo-input flex-1 px-3 py-2 text-sm font-bold min-w-0" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase text-zinc-500 dark:text-zinc-400 mb-1">Base Pts</label>
+                  <input id="customRoleBase" type="number" value="400"
+                    class="neo-input w-full px-2.5 py-2 text-xs font-extrabold text-center" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase text-zinc-500 dark:text-zinc-400 mb-1">If Caught</label>
+                  <input id="customRoleCaught" type="number" value="0"
+                    class="neo-input w-full px-2.5 py-2 text-xs font-extrabold text-center" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold uppercase text-zinc-500 dark:text-zinc-400 mb-1">If Escaped</label>
+                  <input id="customRoleEscaped" type="number" value="0"
+                    class="neo-input w-full px-2.5 py-2 text-xs font-extrabold text-center" />
+                </div>
+              </div>
+              <button type="submit" class="neo-btn w-full py-2.5 bg-[#69db7c] text-[#14141f] font-game font-bold text-sm">
+                + Add Custom Role
+              </button>
+            </form>
+          </div>
         </div>
       </section>
 
     </main>
 
-    <!-- DOCKED BOTTOM NAVIGATION BAR -->
-    <nav aria-label="Primary Navigation" class="safe-bottom shrink-0 px-2.5 pt-2 bg-[#fff8e7] dark:bg-[#14141f] border-t-[3px] border-[#14141f] dark:border-[#f5f5f5] grid grid-cols-4 gap-1.5 z-20">
-      <button type="button" data-tab="play" class="tab-btn neo-btn flex flex-col items-center justify-center py-2 px-1 font-game font-bold bg-[#ffd93d] text-[#14141f]">
-        <span class="text-lg leading-none">🎴</span>
-        <span class="text-[10px] mt-1 leading-none">Play</span>
+    <!-- FIXED BOTTOM NAVIGATION BAR -->
+    <nav class="safe-bottom shrink-0 px-2 pt-1.5 bg-[#fff8e7] dark:bg-[#14141f] border-t-[3px] border-[#14141f] dark:border-[#f5f5f5] grid grid-cols-4 gap-1.5 z-20">
+      <button type="button" data-tab="play" onclick="switchTab('play')"
+        class="nav-tab-btn py-2 px-1 rounded-xl border-[2.5px] border-[#14141f] dark:border-[#f5f5f5] bg-[#ffd93d] text-[#14141f] shadow-[2px_2px_0px_#14141f] dark:shadow-[2px_2px_0px_#000000] font-game font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition-all">
+        <span class="text-base leading-none">🎴</span>
+        <span>Play</span>
       </button>
-      <button type="button" data-tab="scoreboard" class="tab-btn neo-btn flex flex-col items-center justify-center py-2 px-1 font-game font-bold bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-[#f8fafc]">
-        <span class="text-lg leading-none">📊</span>
-        <span class="text-[10px] mt-1 leading-none">Board</span>
+      <button type="button" data-tab="scoreboard" onclick="switchTab('scoreboard')"
+        class="nav-tab-btn py-2 px-1 rounded-xl border-[2.5px] border-transparent text-[#14141f] dark:text-zinc-300 font-game font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition-all">
+        <span class="text-base leading-none">📊</span>
+        <span>Board</span>
       </button>
-      <button type="button" data-tab="players" class="tab-btn neo-btn flex flex-col items-center justify-center py-2 px-1 font-game font-bold bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-[#f8fafc]">
-        <span class="text-lg leading-none">👥</span>
-        <span class="text-[10px] mt-1 leading-none">Players (<span id="navPlayerCount">4</span>)</span>
+      <button type="button" data-tab="players" onclick="switchTab('players')"
+        class="nav-tab-btn py-2 px-1 rounded-xl border-[2.5px] border-transparent text-[#14141f] dark:text-zinc-300 font-game font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition-all">
+        <span class="text-base leading-none">👥</span>
+        <span>Players</span>
       </button>
-      <button type="button" data-tab="roles" class="tab-btn neo-btn flex flex-col items-center justify-center py-2 px-1 font-game font-bold bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-[#f8fafc]">
-        <span class="text-lg leading-none">🎭</span>
-        <span class="text-[10px] mt-1 leading-none">Roles (<span id="navRoleCount">4</span>)</span>
+      <button type="button" data-tab="roles" onclick="switchTab('roles')"
+        class="nav-tab-btn py-2 px-1 rounded-xl border-[2.5px] border-transparent text-[#14141f] dark:text-zinc-300 font-game font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition-all">
+        <span class="text-base leading-none">🎭</span>
+        <span>Roles</span>
       </button>
     </nav>
 
   </div>
 
   <!-- ==================== PLAYER PROFILE & SIGN-IN MODAL ==================== -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-[#14141f]/88 animate-fade">
-    <div class="neo-card w-full max-w-md max-h-[88dvh] overflow-y-auto p-4 sm:p-5 animate-pop space-y-3.5">
-      <div class="flex items-center justify-between gap-2 border-b-[3px] border-[#14141f] dark:border-[#f5f5f5] pb-2.5">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">👤</span>
-          <div>
-            <h3 class="font-game text-lg font-bold leading-none">Player Profile</h3>
-            <p id="profileSubtitle" class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mt-0.5">Guest Profile • Saved locally</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeProfileModal()" class="neo-btn w-8 h-8 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-xs flex items-center justify-center">
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 animate-fade">
+    <div class="neo-card w-full max-w-md p-5 bg-[#fff8e7] dark:bg-[#1e1e2e] animate-pop max-h-[90dvh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-game text-xl font-bold flex items-center gap-2">
+          <span>👤</span> Player Profile & Sign-In
+        </h3>
+        <button id="closeProfileModalBtn" type="button" class="neo-btn w-8 h-8 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-sm flex items-center justify-center">
           ✕
         </button>
       </div>
 
-      <!-- Current Account Status Card -->
-      <div class="p-3 rounded-2xl bg-[#fff3c4] dark:bg-[#2a2a40] border-[3px] border-[#14141f] dark:border-[#f5f5f5] flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="profilePreviewAvatar" class="w-11 h-11 rounded-xl bg-[#ffd93d] border-[2.5px] border-[#14141f] text-[#14141f] text-2xl flex items-center justify-center shrink-0">
-            😎
-          </div>
-          <div class="min-w-0">
-            <div id="profileAccountBadge" class="neo-pill inline-block px-2 py-0.5 text-[9px] font-extrabold bg-[#4dabf7] text-[#14141f]">
-              GUEST MODE
-            </div>
-            <div id="profileAccountEmail" class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 truncate mt-0.5">
-              Sign in with Google or save a local profile
-            </div>
+      <div id="profileStatusBanner" class="p-3 rounded-xl border-[2.5px] border-[#14141f] dark:border-[#f5f5f5] bg-[#fff3c4] dark:bg-[#2a2a40] text-xs font-bold">
+        Guest Mode • Saved locally on this device
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300 mb-1.5">Avatar Emoji</label>
+          <div id="avatarPickerGrid" class="grid grid-cols-6 gap-1.5">
+            <button type="button" data-avatar="😎" class="avatar-choice neo-btn py-1.5 bg-[#ffd93d] text-base">😎</button>
+            <button type="button" data-avatar="👮" class="avatar-choice neo-btn py-1.5 bg-white dark:bg-[#14141f] text-base">👮</button>
+            <button type="button" data-avatar="🥷" class="avatar-choice neo-btn py-1.5 bg-white dark:bg-[#14141f] text-base">🥷</button>
+            <button type="button" data-avatar="👑" class="avatar-choice neo-btn py-1.5 bg-white dark:bg-[#14141f] text-base">👑</button>
+            <button type="button" data-avatar="🦊" class="avatar-choice neo-btn py-1.5 bg-white dark:bg-[#14141f] text-base">🦊</button>
+            <button type="button" data-avatar="🔥" class="avatar-choice neo-btn py-1.5 bg-white dark:bg-[#14141f] text-base">🔥</button>
           </div>
         </div>
-      </div>
 
-      <!-- Google Sign-In / Sign-Out -->
-      <div class="grid grid-cols-1 gap-2">
-        <button id="btnGoogleSignIn" type="button" class="neo-btn w-full py-2.5 px-3 bg-white text-[#14141f] font-game font-bold text-xs flex items-center justify-center gap-2">
-          <span>🔐</span> Sign in with Google (Firebase Auth)
-        </button>
-        <button id="btnAccountSignOut" type="button" class="hidden neo-btn w-full py-2 px-3 bg-[#ffa94d] text-[#14141f] font-game font-bold text-xs">
-          🚪 Sign Out of Google Account
-        </button>
-      </div>
-
-      <!-- Profile Name & Avatar Editor -->
-      <div class="space-y-2.5 pt-2 border-t-[2.5px] border-dashed border-[#14141f]/25 dark:border-[#f5f5f5]/25">
         <div>
-          <label class="text-xs font-extrabold block mb-1">Display Name</label>
-          <input id="profileNameInput" type="text" maxlength="24" placeholder="Your name..."
+          <label for="profileDisplayNameInput" class="block text-[11px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300 mb-1">Display Name</label>
+          <input id="profileDisplayNameInput" type="text" maxlength="24" placeholder="Your nickname..."
             class="neo-input w-full px-3 py-2 text-sm font-bold" />
         </div>
 
-        <div>
-          <label class="text-xs font-extrabold block mb-1">Pick Avatar</label>
-          <div id="avatarPicker" class="grid grid-cols-6 gap-1.5">
-            <button type="button" data-avatar="😎" class="avatar-opt neo-btn py-1.5 bg-white text-[#14141f] text-lg">😎</button>
-            <button type="button" data-avatar="👑" class="avatar-opt neo-btn py-1.5 bg-white text-[#14141f] text-lg">👑</button>
-            <button type="button" data-avatar="👮" class="avatar-opt neo-btn py-1.5 bg-white text-[#14141f] text-lg">👮</button>
-            <button type="button" data-avatar="🕵️" class="avatar-opt neo-btn py-1.5 bg-white text-[#14141f] text-lg">🕵️</button>
-            <button type="button" data-avatar="🔥" class="avatar-opt neo-btn py-1.5 bg-white text-[#14141f] text-lg">🔥</button>
-            <button type="button" data-avatar="🦊" class="avatar-opt neo-btn py-1.5 bg-white text-[#14141f] text-lg">🦊</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="btnSaveProfile" type="button" class="neo-btn py-2.5 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSaveProfile" type="button" class="neo-btn py-2.5 px-3 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs">
             💾 Save Profile
           </button>
-          <button id="btnApplyProfileToRoster" type="button" class="neo-btn py-2.5 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
-            ➕ Use in Players
+          <button id="btnAddProfileToRoster" type="button" class="neo-btn py-2.5 px-3 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
+            + Use in Players
           </button>
         </div>
       </div>
 
-      <p id="profileStatusMsg" class="text-[10px] font-bold text-center text-zinc-600 dark:text-zinc-300"></p>
-    </div>
-  </div>
-
-  <!-- ==================== SECRET PEEK MODAL ==================== -->
-  <div id="peekModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#14141f]/90 animate-fade">
-    <div class="neo-card w-full max-w-sm p-6 text-center animate-pop">
-      <div id="peekStepPass">
-        <div class="neo-pill inline-block px-3 py-0.5 text-[11px] font-extrabold bg-[#ffd93d] text-[#14141f] mb-2">
-          SECRET PEEK
-        </div>
-        <h3 id="peekPlayerName" class="font-game text-2xl font-bold mb-1">Player</h3>
-        <p class="text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-5">
-          Pass the phone to <span id="peekPassTarget" class="underline">Player</span>. Make sure nobody else is looking!
+      <div class="pt-3 border-t-[2.5px] border-[#14141f] dark:border-[#f5f5f5] space-y-2">
+        <p class="text-[11px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300">Account Sign-In (Firebase Auth)</p>
+        <button id="btnGoogleSignIn" type="button" class="neo-btn w-full py-2.5 px-3 bg-[#4dabf7] text-[#14141f] font-game font-bold text-xs flex items-center justify-center gap-2">
+          <span>🔐</span> Sign in with Google
+        </button>
+        <button id="btnSignOutAccount" type="button" class="hidden neo-btn w-full py-2 px-3 bg-zinc-200 dark:bg-zinc-700 text-[#14141f] dark:text-white font-game font-bold text-xs">
+          Sign Out
+        </button>
+        <p id="profileAuthHint" class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300">
+          Firebase connected to project <strong>kallanum-policeum-257a9</strong>.
         </p>
-        <button id="btnPeekReveal" type="button" class="neo-btn w-full py-3.5 bg-[#69db7c] text-[#14141f] font-game font-bold text-base">
-          👁️ Reveal My Role
-        </button>
       </div>
-
-      <div id="peekStepRole" class="hidden">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mb-2">
-          Your Secret Role
-        </p>
-        <div id="peekRoleCard" class="rounded-2xl p-7 mb-4 border-[4px] border-[#14141f] dark:border-[#f5f5f5] shadow-[5px_5px_0px_#14141f] dark:shadow-[5px_5px_0px_#000000] -rotate-1 animate-cardFlip">
-          <div id="peekRoleEmoji" class="text-6xl mb-2">👑</div>
-          <div id="peekRoleName" class="font-game text-2xl font-bold">King</div>
-        </div>
-        <button id="btnPeekHideClose" type="button" class="neo-btn w-full py-3 bg-[#ffd93d] text-[#14141f] font-game font-bold text-sm">
-          🔒 Hide & Pass Phone
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== GOOGLE SHEETS SYNC MODAL ==================== -->
-  <div id="sheetsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-[#14141f]/88 animate-fade">
-    <div class="neo-card w-full max-w-md max-h-[88dvh] overflow-y-auto p-4 sm:p-5 animate-pop space-y-3.5">
-      <div class="flex items-center justify-between gap-2 border-b-[3px] border-[#14141f] dark:border-[#f5f5f5] pb-2.5">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">📗</span>
-          <div>
-            <h3 class="font-game text-lg font-bold leading-none">Google Sheets Score Sync</h3>
-            <p class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mt-0.5">Kallan Police - Scoreboard • Unlimited Rounds</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeSheetsModal()" class="neo-btn w-8 h-8 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-xs flex items-center justify-center">
-          ✕
-        </button>
-      </div>
-
-      <div class="space-y-2.5">
-        <div>
-          <label class="text-xs font-extrabold block mb-1">Spreadsheet ID</label>
-          <input id="modalSpreadsheetId" type="text" class="neo-input w-full px-3 py-2 text-xs font-bold" />
-        </div>
-        <div>
-          <label class="text-xs font-extrabold block mb-1">Apps Script Web App URL</label>
-          <input id="modalWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="neo-input w-full px-3 py-2 text-xs font-bold" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2">
-        <button id="btnSaveSheetsConfig" type="button" class="neo-btn py-2 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
-          Save
-        </button>
-        <button id="btnTestSheetsConn" type="button" class="neo-btn py-2 bg-[#4dabf7] text-[#14141f] font-game font-bold text-xs">
-          Test Sync
-        </button>
-        <button id="btnModalSyncNow" type="button" class="neo-btn py-2 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs">
-          Sync All
-        </button>
-      </div>
-
-      <div class="p-3 rounded-xl bg-[#fff3c4] dark:bg-[#2a2a40] border-[2.5px] border-[#14141f] dark:border-[#f5f5f5] space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-game text-xs font-bold">Apps Script Snippet</span>
-          <button id="btnCopyAppsScript" type="button" class="neo-btn px-2.5 py-1 bg-white text-[#14141f] text-[10px] font-extrabold">
-            📋 Copy Code
-          </button>
-        </div>
-        <pre id="appsScriptSnippet" class="text-[9px] leading-snug bg-[#14141f] text-[#f8fafc] p-2.5 rounded-lg overflow-x-auto max-h-32">function doPost(e){
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName('Scores') || ss.insertSheet('Scores');
-  const d = JSON.parse(e.postData.contents || '{}');
-  if (d.isTest) return ContentService.createTextOutput('OK');
-  sh.clear();
-  const names = (d.players || []).map(p => p.name);
-  const rows = [['Round', 'Time', 'Outcome', ...names]];
-  (d.rounds || []).forEach(r => {
-    rows.push(['R' + r.roundNumber, r.timestamp, r.outcome, ...(d.players || []).map(p => (r.scores && r.scores[p.id]) || 0)]);
-  });
-  rows.push(['TOTAL', '', '', ...(d.players || []).map(p => p.total || 0)]);
-  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
-  return ContentService.createTextOutput('OK');
-}</pre>
-      </div>
-
-      <p id="modalSheetStatusText" class="text-[10px] font-bold text-center text-zinc-600 dark:text-zinc-300"></p>
     </div>
   </div>
 
   <!-- ==================== MULTIPLAYER ROOM MODAL (FIREBASE) ==================== -->
-  <div id="roomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-[#14141f]/88 animate-fade">
-    <div class="neo-card w-full max-w-md max-h-[88dvh] overflow-y-auto p-4 sm:p-5 animate-pop space-y-3.5">
-      <div class="flex items-center justify-between gap-2 border-b-[3px] border-[#14141f] dark:border-[#f5f5f5] pb-2.5">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🌐</span>
-          <div>
-            <h3 class="font-game text-lg font-bold leading-none">Online Room</h3>
-            <p id="roomModalSubtitle" class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mt-0.5">Play across phones in real time</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeRoomModal()" class="neo-btn w-8 h-8 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-xs flex items-center justify-center">
+  <div id="roomModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 animate-fade">
+    <div class="neo-card w-full max-w-md p-5 bg-[#fff8e7] dark:bg-[#1e1e2e] animate-pop max-h-[90dvh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-game text-xl font-bold flex items-center gap-2">
+          <span>🌐</span> Online Room (Firebase)
+        </h3>
+        <button id="closeRoomModalBtn" type="button" class="neo-btn w-8 h-8 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-sm flex items-center justify-center">
           ✕
         </button>
       </div>
 
-      <div id="roomLobbyView" class="space-y-3">
+      <div id="roomStatusBanner" class="p-3 rounded-xl border-[2.5px] border-[#14141f] dark:border-[#f5f5f5] bg-[#fff3c4] dark:bg-[#2a2a40] text-xs font-bold">
+        Local Pass-and-Play Mode • Create or join a room code to sync across devices.
+      </div>
+
+      <div id="roomActiveCard" class="hidden p-3.5 rounded-2xl border-[3px] border-[#14141f] dark:border-[#f5f5f5] bg-[#69db7c]/25 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider opacity-80">Room Code</p>
+            <p id="activeRoomCodeDisplay" class="font-game text-2xl font-bold tracking-widest">----</p>
+          </div>
+          <button id="btnCopyRoomCode" type="button" class="neo-btn px-3 py-1.5 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
+            📋 Copy
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span>Role: <strong id="activeRoomRoleLabel">Host</strong></span>
+          <span>Players: <strong id="activeRoomPlayerCount">0</strong></span>
+        </div>
+        <button id="btnLeaveRoom" type="button" class="neo-btn w-full py-2 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-xs">
+          Leave Room (Return to Local)
+        </button>
+      </div>
+
+      <div id="roomLobbyControls" class="space-y-3">
         <div>
-          <label class="text-xs font-extrabold block mb-1">Your Display Name</label>
-          <input id="roomPlayerName" type="text" maxlength="20" placeholder="Enter your name..."
+          <label for="roomPlayerNameInput" class="block text-[11px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300 mb-1">Your Name in Room</label>
+          <input id="roomPlayerNameInput" type="text" maxlength="20" placeholder="Enter your name..."
             class="neo-input w-full px-3 py-2 text-sm font-bold" />
         </div>
 
-        <button id="btnCreateRoom" type="button" class="neo-btn w-full py-3 bg-[#ffd93d] text-[#14141f] font-game font-bold text-sm flex items-center justify-center gap-2">
+        <button id="btnCreateRoom" type="button" class="neo-btn w-full py-2.5 px-3 bg-[#69db7c] text-[#14141f] font-game font-bold text-sm flex items-center justify-center gap-2">
           <span>✨</span> Create New Room (Host)
         </button>
 
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t-2 border-dashed border-[#14141f]/30 dark:border-[#f5f5f5]/30"></div>
-          <span class="flex-shrink mx-3 text-[10px] font-extrabold uppercase text-zinc-500">OR JOIN</span>
-          <div class="flex-grow border-t-2 border-dashed border-[#14141f]/30 dark:border-[#f5f5f5]/30"></div>
-        </div>
-
         <div class="flex gap-2">
-          <input id="joinRoomCode" type="text" maxlength="6" placeholder="ROOM CODE"
-            class="neo-input flex-1 px-3 py-2.5 text-sm font-game font-bold uppercase tracking-widest text-center" />
-          <button id="btnJoinRoom" type="button" class="neo-btn px-5 py-2.5 bg-[#69db7c] text-[#14141f] font-game font-bold text-sm shrink-0">
-            Join →
+          <input id="joinRoomCodeInput" type="text" maxlength="6" placeholder="CODE"
+            class="neo-input w-28 px-3 py-2 text-sm font-extrabold uppercase text-center tracking-widest" />
+          <button id="btnJoinRoom" type="button" class="neo-btn flex-1 py-2 px-3 bg-[#4dabf7] text-[#14141f] font-game font-bold text-sm">
+            Join Room →
           </button>
         </div>
       </div>
 
-      <div id="roomActiveView" class="hidden space-y-3">
-        <div class="p-3 rounded-2xl bg-[#fff3c4] dark:bg-[#2a2a40] border-[3px] border-[#14141f] dark:border-[#f5f5f5] text-center">
-          <div class="text-[10px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300">Share Room Code</div>
-          <div class="flex items-center justify-center gap-2 mt-1">
-            <span id="activeRoomCode" class="font-game text-3xl font-bold tracking-widest text-[#14141f] dark:text-[#ffd93d]">----</span>
-            <button id="btnCopyRoomCode" type="button" class="neo-btn px-2.5 py-1 bg-[#4dabf7] text-[#14141f] text-[10px] font-extrabold">
-              📋 Copy
-            </button>
-          </div>
-          <div id="activeRoomRoleBadge" class="neo-pill inline-block mt-2 px-2.5 py-0.5 text-[10px] font-extrabold bg-[#b197fc] text-[#14141f]">
-            HOST
-          </div>
-        </div>
+      <p id="roomHintText" class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 leading-relaxed">
+        In an Online Room, each player can only open their own card until the Host triggers a reveal.
+      </p>
+    </div>
+  </div>
 
-        <p class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 text-center">
-          Your device is syncing live with all players in this room. Use the <strong>Play</strong> tab to deal & reveal!
-        </p>
-
-        <button id="btnLeaveRoom" type="button" class="neo-btn w-full py-2.5 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-xs">
-          🚪 Leave Room
+  <!-- ==================== GOOGLE SHEETS SYNC MODAL ==================== -->
+  <div id="sheetsModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 animate-fade">
+    <div class="neo-card w-full max-w-md p-5 bg-[#fff8e7] dark:bg-[#1e1e2e] animate-pop max-h-[90dvh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-game text-xl font-bold flex items-center gap-2">
+          <span>📗</span> Google Sheets Sync
+        </h3>
+        <button id="closeSheetsModalBtn" type="button" class="neo-btn w-8 h-8 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-sm flex items-center justify-center">
+          ✕
         </button>
       </div>
 
-      <p id="roomStatusMsg" class="text-[10px] font-bold text-center text-zinc-600 dark:text-zinc-300"></p>
-    </div>
-  </div>
+      <p class="text-xs font-bold text-zinc-600 dark:text-zinc-300">
+        Syncs rounds and totals directly to your Google Sheet via Apps Script with Green / Yellow / Red score ranking.
+      </p>
 
-  <!-- ==================== EDIT ROLE MODAL ==================== -->
-  <div id="editRoleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#14141f]/85 animate-fade">
-    <div class="neo-card w-full max-w-sm p-5 animate-pop">
-      <h3 class="font-game text-xl font-bold mb-4">Edit Role</h3>
-      <form id="editRoleForm" class="space-y-3">
-        <input type="hidden" id="editRoleId" />
-        <div class="grid grid-cols-4 gap-2">
-          <div class="col-span-1">
-            <label class="text-xs font-extrabold block mb-1">Emoji</label>
-            <input id="editRoleEmoji" type="text" maxlength="4" class="neo-input w-full px-2 py-2.5 text-center text-lg font-bold" />
-          </div>
-          <div class="col-span-3">
-            <label class="text-xs font-extrabold block mb-1">Role Name</label>
-            <input id="editRoleName" type="text" maxlength="20" required class="neo-input w-full px-3 py-2.5 text-sm font-bold" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-xs font-extrabold block mb-1">Default Points</label>
-            <input id="editRolePoints" type="number" step="50" required class="neo-input w-full px-3 py-2.5 text-sm font-extrabold" />
-          </div>
-          <div>
-            <label class="text-xs font-extrabold block mb-1">Flat Color</label>
-            <select id="editRoleColor" class="neo-input w-full px-3 py-2.5 text-sm font-bold">
-              <option value="yellow">Canary Yellow</option>
-              <option value="blue">Sky Blue</option>
-              <option value="green">Mint Green</option>
-              <option value="coral">Hot Coral</option>
-              <option value="purple">Grape Purple</option>
-              <option value="orange">Tangerine</option>
-              <option value="pink">Bubblegum</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-3">
-          <button type="button" onclick="closeEditRoleModal()" class="neo-btn px-4 py-2 bg-zinc-200 dark:bg-zinc-700 text-[#14141f] dark:text-white font-game font-bold text-sm">
-            Cancel
-          </button>
-          <button type="submit" class="neo-btn px-5 py-2 bg-[#69db7c] text-[#14141f] font-game font-bold text-sm">
-            Save
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <div>
+        <label for="webhookUrlInput" class="block text-[11px] font-extrabold uppercase text-zinc-600 dark:text-zinc-300 mb-1">Apps Script Web App URL</label>
+        <input id="webhookUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+          class="neo-input w-full px-3 py-2 text-xs font-bold" />
+      </div>
 
-  <!-- ==================== CONFIRMATION MODAL ==================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#14141f]/85 animate-fade">
-    <div class="neo-card w-full max-w-sm p-5 animate-pop">
-      <h3 id="confirmTitle" class="font-game text-xl font-bold mb-1.5">Are you sure?</h3>
-      <p id="confirmDesc" class="text-sm font-bold text-zinc-600 dark:text-zinc-300 mb-5"></p>
-      <div class="flex justify-end gap-2.5">
-        <button id="confirmCancel" type="button" class="neo-btn px-4 py-2 bg-zinc-200 dark:bg-zinc-700 text-[#14141f] dark:text-white font-game font-bold text-sm">
-          Cancel
+      <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer">
+        <input id="autoSyncToggle" type="checkbox" class="w-4 h-4 accent-[#69db7c]" />
+        <span>Auto-sync automatically after saving each round</span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnTestWebhook" type="button" class="neo-btn py-2 px-3 bg-[#ffd93d] text-[#14141f] font-game font-bold text-xs">
+          🔌 Test Connection
         </button>
-        <button id="confirmOk" type="button" class="neo-btn px-4 py-2 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-sm">
-          Confirm
+        <button id="btnSyncNowModal" type="button" class="neo-btn py-2 px-3 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs">
+          ☁️ Sync Now
         </button>
       </div>
+
+      <p id="webhookStatusMsg" class="text-xs font-bold text-zinc-700 dark:text-zinc-200 bg-[#fff3c4] dark:bg-[#2a2a40] p-2.5 rounded-xl border-[2px] border-[#14141f] dark:border-[#f5f5f5]">
+        Ready to sync to Sheet ID: 1wCdZBz_6s6YUM7KlXaaJA_R-oXC4gi_mlrE6oUWCOuY
+      </p>
     </div>
   </div>
 
-  <!-- Toast Banner -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2 neo-pill bg-[#ffd93d] text-[#14141f] text-xs font-extrabold opacity-0 pointer-events-none transition-all duration-200 -translate-y-2 whitespace-nowrap max-w-[90vw] truncate"></div>
-
-  <!-- ==================== FIREBASE AUTH, PROFILE & ONLINE ROOM SCRIPT ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // Paste your Firebase Web App config here when hosting on GitHub Pages:
-    // const MANUAL_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", ... };
-    const MANUAL_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyB0HC0RCQYByMbsRmT7o2PO24nrkKPO65o",
-  authDomain: "kallanum-policeum-257a9.firebaseapp.com",
-  projectId: "kallanum-policeum-257a9",
-  storageBucket: "kallanum-policeum-257a9.firebasestorage.app",
-  messagingSenderId: "264989699879",
-  appId: "1:264989699879:web:cbe869b6833f8530d20302",
-  measurementId: "G-MYM216NHNF"
-};
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kallan-police-app';
-    let fbDb = null;
-    let fbAuth = null;
-    let fbUser = null;
-    let roomUnsub = null;
-    let activeRoom = null;
-    let isApplyingRemote = false;
-
-    function resolveFirebaseConfig() {
-      if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey) return MANUAL_FIREBASE_CONFIG;
-      if (typeof __firebase_config !== 'undefined') return JSON.parse(__firebase_config);
-      return null;
-    }
-
-    async function ensureFirebase() {
-      if (fbUser && fbDb) return true;
-      try {
-        const cfg = resolveFirebaseConfig();
-        if (!cfg) {
-          document.getElementById('roomStatusMsg').textContent = 'Add Firebase config to enable online rooms.';
-          document.getElementById('profileStatusMsg').textContent = 'Guest profile saved locally. Add Firebase config for Google Sign-In.';
-          return false;
+  <!-- ==================== SOUND ENGINE (WEB AUDIO API) ==================== -->
+  <script>
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
         }
-        const app = initializeApp(cfg);
-        fbDb = getFirestore(app);
-        fbAuth = getAuth(app);
-
-        onAuthStateChanged(fbAuth, (user) => {
-          fbUser = user || null;
-          window._kpSyncAuthProfile(user);
-        });
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
-          fbUser = cred.user;
-        } else if (!fbAuth.currentUser) {
-          const cred = await signInAnonymously(fbAuth);
-          fbUser = cred.user;
-        } else {
-          fbUser = fbAuth.currentUser;
-        }
-        window._kpSyncAuthProfile(fbUser);
-        return true;
-      } catch (err) {
-        console.warn('Firebase init failed:', err);
-        document.getElementById('roomStatusMsg').textContent = 'Unable to connect to online room service.';
-        return false;
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
       }
-    }
-
-    window.signInWithGoogleAccount = async function () {
-      const ok = await ensureFirebase();
-      if (!ok || !fbAuth) {
-        document.getElementById('profileStatusMsg').textContent = 'Configure Firebase Auth + Google provider first.';
-        return;
+      function playTone(freq, duration = 0.12, type = 'triangle', gainVal = 0.12, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const start = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
       }
-      try {
-        const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(fbAuth, provider);
-        fbUser = result.user;
-        window._kpSyncAuthProfile(fbUser);
-        document.getElementById('profileStatusMsg').textContent = `Signed in as ${fbUser.displayName || fbUser.email}!`;
-      } catch (err) {
-        document.getElementById('profileStatusMsg').textContent = err?.message || 'Google Sign-In cancelled or not enabled.';
-      }
-    };
-
-    window.signOutGoogleAccount = async function () {
-      if (!fbAuth) return;
-      try {
-        await signOut(fbAuth);
-        await signInAnonymously(fbAuth);
-        document.getElementById('profileStatusMsg').textContent = 'Signed out to guest session.';
-      } catch (err) {
-        console.warn('Sign out failed:', err);
-      }
-    };
-
-    function roomDocRef(code) {
-      return doc(fbDb, 'artifacts', appId, 'public', 'data', 'kp_rooms', code.toUpperCase());
-    }
-
-    function updateRoomUI() {
-      const dot = document.getElementById('roomStatusDot');
-      const lobby = document.getElementById('roomLobbyView');
-      const active = document.getElementById('roomActiveView');
-      const codeEl = document.getElementById('activeRoomCode');
-      const badgeEl = document.getElementById('activeRoomRoleBadge');
-
-      if (activeRoom) {
-        dot.className = 'w-2 h-2 rounded-full bg-[#69db7c] inline-block';
-        lobby.classList.add('hidden');
-        active.classList.remove('hidden');
-        codeEl.textContent = activeRoom.code;
-        badgeEl.textContent = activeRoom.isHost ? '👑 HOST' : '🎮 PLAYER';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-zinc-700 inline-block';
-        lobby.classList.remove('hidden');
-        active.classList.add('hidden');
-      }
-    }
-
-    window.pushRoomState = async function () {
-      if (!activeRoom || !fbUser || !fbDb || isApplyingRemote) return;
-      try {
-        await setDoc(roomDocRef(activeRoom.code), {
-          updatedAt: Date.now(),
-          players: window._kpState.players,
-          roles: window._kpState.roles,
-          rounds: window._kpState.rounds,
-          currentDeal: window._kpState.currentDeal,
-          allRevealed: window._kpState.allRevealed,
-          outcome: window._kpState.outcome,
-        }, { merge: true });
-      } catch (e) {
-        console.warn('Room push failed:', e);
-      }
-    };
-
-    function subscribeToRoom(code) {
-      if (roomUnsub) roomUnsub();
-      roomUnsub = onSnapshot(roomDocRef(code), (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-        isApplyingRemote = true;
-        if (Array.isArray(data.players)) window._kpState.players = data.players;
-        if (Array.isArray(data.roles)) window._kpState.roles = data.roles;
-        if (Array.isArray(data.rounds)) window._kpState.rounds = data.rounds;
-        if (data.currentDeal !== undefined) window._kpState.currentDeal = data.currentDeal;
-        if (typeof data.allRevealed === 'boolean') window._kpState.allRevealed = data.allRevealed;
-        if (data.outcome !== undefined) window._kpState.outcome = data.outcome;
-        window._kpRenderAll();
-        isApplyingRemote = false;
-      }, (err) => {
-        console.warn('Room snapshot error:', err);
-      });
-    }
-
-    window.openRoomModal = function () {
-      const nameInput = document.getElementById('roomPlayerName');
-      if (nameInput && !nameInput.value.trim() && window._kpState?.profile?.name) {
-        nameInput.value = window._kpState.profile.name;
-      }
-      document.getElementById('roomModal').classList.remove('hidden');
-      document.getElementById('roomStatusMsg').textContent = '';
-      updateRoomUI();
-    };
-    window.closeRoomModal = function () {
-      document.getElementById('roomModal').classList.add('hidden');
-    };
-
-    document.getElementById('openRoomModalBtn').addEventListener('click', window.openRoomModal);
-
-    document.getElementById('btnCreateRoom').addEventListener('click', async () => {
-      const ok = await ensureFirebase();
-      if (!ok) return;
-      const code = Math.random().toString(36).substring(2, 6).toUpperCase();
-      activeRoom = { code, isHost: true };
-      await window.pushRoomState();
-      subscribeToRoom(code);
-      updateRoomUI();
-      document.getElementById('roomStatusMsg').textContent = `Room ${code} created! Share it with friends.`;
-    });
-
-    document.getElementById('btnJoinRoom').addEventListener('click', async () => {
-      const code = document.getElementById('joinRoomCode').value.trim().toUpperCase();
-      if (!code) {
-        document.getElementById('roomStatusMsg').textContent = 'Enter a room code first.';
-        return;
-      }
-      const ok = await ensureFirebase();
-      if (!ok) return;
-      const snap = await getDoc(roomDocRef(code));
-      if (!snap.exists()) {
-        document.getElementById('roomStatusMsg').textContent = `Room "${code}" not found.`;
-        return;
-      }
-      const displayName = (document.getElementById('roomPlayerName').value || window._kpState?.profile?.name || '').trim();
-      activeRoom = { code, isHost: false };
-      subscribeToRoom(code);
-      if (displayName) {
-        const exists = window._kpState.players.some(p => p.name.toLowerCase() === displayName.toLowerCase());
-        if (!exists) {
-          window._kpState.players.push({ id: `p_${Date.now().toString(36)}`, name: displayName });
-          await window.pushRoomState();
-        }
-      }
-      updateRoomUI();
-      document.getElementById('roomStatusMsg').textContent = `Joined room ${code}!`;
-    });
-
-    document.getElementById('btnCopyRoomCode').addEventListener('click', () => {
-      const code = document.getElementById('activeRoomCode').textContent;
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      document.getElementById('roomStatusMsg').textContent = `Copied room code: ${code}`;
-    });
-
-    document.getElementById('btnLeaveRoom').addEventListener('click', () => {
-      if (roomUnsub) roomUnsub();
-      roomUnsub = null;
-      activeRoom = null;
-      updateRoomUI();
-      document.getElementById('roomStatusMsg').textContent = 'Left online room. Back to local mode.';
-    });
-
-    ensureFirebase();
+      return {
+        setEnabled(val) { enabled = !!val; },
+        isEnabled() { return enabled; },
+        click() { playTone(520, 0.06, 'sine', 0.08); },
+        shuffle() {
+          [330, 440, 554, 659].forEach((f, idx) => playTone(f, 0.08, 'triangle', 0.1, idx * 0.055));
+        },
+        flip() { playTone(680, 0.09, 'sine', 0.1); },
+        reveal() {
+          playTone(440, 0.11, 'triangle', 0.11, 0);
+          playTone(660, 0.16, 'triangle', 0.12, 0.08);
+        },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, 0.16, 'triangle', 0.12, idx * 0.08));
+        },
+        tick() { playTone(880, 0.04, 'sine', 0.05); },
+        alert() {
+          playTone(260, 0.14, 'sawtooth', 0.08, 0);
+          playTone(210, 0.18, 'sawtooth', 0.08, 0.12);
+        },
+      };
+    })();
   </script>
 
-  <!-- ==================== MAIN GAME APPLICATION SCRIPT ==================== -->
+  <!-- ==================== CONFETTI ENGINE ==================== -->
   <script>
-    const STORAGE_KEY = 'kallan_police_v3';
-    const DEFAULT_SHEET_TITLE = 'Kallan Police - Scoreboard';
-    const DEFAULT_SPREADSHEET_ID = '1wCdZBz_6s6YUM7KlXaaJA_R-oXC4gi_mlrE6oUWCOuY';
-    const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbywJ2wQ8d6bqPyqltnqCKJuKZaP-EzwbNcY1TWR7pnNJVTVVgmZeLDe_IJl2fBSnEY4Dw/exec';
-
-    const COLOR_MAP = {
-      yellow: { bg: 'bg-[#ffd93d]', text: 'text-[#14141f]' },
-      blue:   { bg: 'bg-[#4dabf7]', text: 'text-[#14141f]' },
-      green:  { bg: 'bg-[#69db7c]', text: 'text-[#14141f]' },
-      coral:  { bg: 'bg-[#ff6b6b]', text: 'text-[#14141f]' },
-      purple: { bg: 'bg-[#b197fc]', text: 'text-[#14141f]' },
-      orange: { bg: 'bg-[#ffa94d]', text: 'text-[#14141f]' },
-      pink:   { bg: 'bg-[#f783ac]', text: 'text-[#14141f]' },
-    };
-
-    const getDefaultRoles = () => [
-      { id: 'r_king',     name: 'King',     emoji: '👑', points: 1000, color: 'yellow', active: true, isDefault: true, key: 'king' },
-      { id: 'r_minister', name: 'Minister', emoji: '📜', points: 800,  color: 'blue',   active: true, isDefault: true, key: 'minister' },
-      { id: 'r_police',   name: 'Police',   emoji: '👮', points: 500,  color: 'green',  active: true, isDefault: true, key: 'police' },
-      { id: 'r_kallan',   name: 'Kallan',   emoji: '🕵️', points: 0,    color: 'coral',  active: true, isDefault: true, key: 'kallan' },
-    ];
-
-    const getDefaultPlayers = () => [
-      { id: 'p_1', name: 'Player 1' },
-      { id: 'p_2', name: 'Player 2' },
-      { id: 'p_3', name: 'Player 3' },
-      { id: 'p_4', name: 'Player 4' },
-    ];
-
-    let state = {
-      theme: 'dark',
-      sound: true,
-      spreadsheetId: DEFAULT_SPREADSHEET_ID,
-      webhookUrl: DEFAULT_WEBHOOK_URL,
-      lastSyncedAt: '',
-      profile: {
-        name: 'Player 1',
-        avatar: '😎',
-        signedIn: false,
-        email: '',
-        uid: '',
-      },
-      players: getDefaultPlayers(),
-      roles: getDefaultRoles(),
-      rounds: [],
-      currentDeal: null,
-      allRevealed: false,
-      outcome: null,
-    };
-
-    let activeTab = 'play';
-    let confirmCallback = null;
-    let activePeekIndex = null;
-    let toastTimer = null;
-
-    function syncProfileUI() {
-      const p = state.profile || { name: 'Player 1', avatar: '😎', signedIn: false, email: '' };
-      const headerAvatar = document.getElementById('headerProfileAvatar');
-      const authDot = document.getElementById('profileAuthDot');
-      const previewAvatar = document.getElementById('profilePreviewAvatar');
-      const badge = document.getElementById('profileAccountBadge');
-      const emailEl = document.getElementById('profileAccountEmail');
-      const subtitle = document.getElementById('profileSubtitle');
-      const nameInput = document.getElementById('profileNameInput');
-      const signOutBtn = document.getElementById('btnAccountSignOut');
-
-      if (headerAvatar) headerAvatar.textContent = p.avatar || '😎';
-      if (previewAvatar) previewAvatar.textContent = p.avatar || '😎';
-      if (authDot) {
-        authDot.className = `w-2 h-2 rounded-full inline-block ${p.signedIn ? 'bg-[#69db7c]' : 'bg-zinc-700'}`;
-      }
-      if (badge) {
-        badge.textContent = p.signedIn ? 'GOOGLE SIGNED IN' : 'GUEST PROFILE';
-        badge.className = `neo-pill inline-block px-2 py-0.5 text-[9px] font-extrabold text-[#14141f] ${p.signedIn ? 'bg-[#69db7c]' : 'bg-[#4dabf7]'}`;
-      }
-      if (emailEl) {
-        emailEl.textContent = p.signedIn && p.email ? p.email : `${p.name || 'Guest'} • Saved on device`;
-      }
-      if (subtitle) {
-        subtitle.textContent = p.signedIn ? `Signed in as ${p.name}` : 'Local guest profile + optional Google sign-in';
-      }
-      if (nameInput && document.activeElement !== nameInput) {
-        nameInput.value = p.name || '';
-      }
-      if (signOutBtn) {
-        signOutBtn.classList.toggle('hidden', !p.signedIn);
-      }
-
-      document.querySelectorAll('.avatar-opt').forEach(btn => {
-        const active = btn.dataset.avatar === p.avatar;
-        btn.className = `avatar-opt neo-btn py-1.5 text-lg ${active ? 'bg-[#ffd93d] text-[#14141f]' : 'bg-white text-[#14141f]'}`;
-      });
-    }
-
-    window._kpSyncAuthProfile = function (user) {
-      if (!state.profile) state.profile = { name: 'Player 1', avatar: '😎', signedIn: false, email: '', uid: '' };
-      if (user && !user.isAnonymous) {
-        state.profile.signedIn = true;
-        state.profile.email = user.email || '';
-        state.profile.uid = user.uid || '';
-        if (user.displayName && (!state.profile.name || state.profile.name === 'Player 1')) {
-          state.profile.name = user.displayName;
-        }
-      } else {
-        state.profile.signedIn = false;
-        state.profile.email = '';
-        state.profile.uid = user?.uid || '';
-      }
-      saveState();
-      syncProfileUI();
-    };
-
-    function openProfileModal() {
-      sfx.tap();
-      syncProfileUI();
-      document.getElementById('profileStatusMsg').textContent = '';
-      document.getElementById('profileModal').classList.remove('hidden');
-    }
-
-    function closeProfileModal() {
-      sfx.tap();
-      document.getElementById('profileModal').classList.add('hidden');
-    }
-
-    document.getElementById('openProfileModalBtn').addEventListener('click', openProfileModal);
-    document.getElementById('btnGoogleSignIn').addEventListener('click', () => {
-      sfx.tap();
-      if (typeof window.signInWithGoogleAccount === 'function') window.signInWithGoogleAccount();
-    });
-    document.getElementById('btnAccountSignOut').addEventListener('click', () => {
-      sfx.tap();
-      if (typeof window.signOutGoogleAccount === 'function') window.signOutGoogleAccount();
-    });
-
-    document.querySelectorAll('.avatar-opt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sfx.tap();
-        state.profile.avatar = btn.dataset.avatar || '😎';
-        saveState();
-        syncProfileUI();
-      });
-    });
-
-    document.getElementById('btnSaveProfile').addEventListener('click', () => {
-      sfx.tap();
-      const name = document.getElementById('profileNameInput').value.trim();
-      if (!name) {
-        document.getElementById('profileStatusMsg').textContent = 'Enter a display name first.';
-        return;
-      }
-      state.profile.name = name;
-      saveState();
-      syncProfileUI();
-      document.getElementById('profileStatusMsg').textContent = 'Profile saved!';
-      showToast(`Profile saved as ${name}`);
-    });
-
-    document.getElementById('btnApplyProfileToRoster').addEventListener('click', () => {
-      sfx.tap();
-      const name = (document.getElementById('profileNameInput').value || state.profile.name || '').trim();
-      if (!name) return;
-      state.profile.name = name;
-      const exists = state.players.some(p => p.name.toLowerCase() === name.toLowerCase());
-      if (!exists) {
-        const newPlayer = { id: uid('p'), name };
-        state.players.push(newPlayer);
-        state.rounds.forEach(r => { if (r && r.scores && typeof r.scores[newPlayer.id] === 'undefined') r.scores[newPlayer.id] = 0; });
-        state.currentDeal = null;
-        state.allRevealed = false;
-        showToast(`Added ${name} to Players!`);
-      } else {
-        showToast(`${name} is already in Players!`);
-      }
-      saveState();
-      syncProfileUI();
-      renderAll();
-    });
-
-    function syncWebhookUI() {
-      const idInput = document.getElementById('modalSpreadsheetId');
-      const urlInput = document.getElementById('modalWebhookUrl');
-      const statusText = document.getElementById('lastSheetSyncText');
-      const modalStatus = document.getElementById('modalSheetStatusText');
-      const dot = document.getElementById('sheetsSyncDot');
-      const link = document.getElementById('boardDirectSheetLink');
-
-      if (idInput) idInput.value = state.spreadsheetId || DEFAULT_SPREADSHEET_ID;
-      if (urlInput) urlInput.value = state.webhookUrl || DEFAULT_WEBHOOK_URL;
-      if (link) link.href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(state.spreadsheetId || DEFAULT_SPREADSHEET_ID)}/edit`;
-      const syncMsg = state.lastSyncedAt ? `Last synced at ${state.lastSyncedAt}` : 'Not synced yet';
-      if (statusText) statusText.textContent = `Sheet ID: ${state.spreadsheetId || DEFAULT_SPREADSHEET_ID} • ${syncMsg}`;
-      if (modalStatus) modalStatus.textContent = state.webhookUrl ? `Connected • ${syncMsg}` : 'Add your Web App URL to enable live sync.';
-      if (dot) dot.className = `w-2 h-2 rounded-full inline-block ${state.webhookUrl ? 'bg-[#14141f]' : 'bg-red-500'}`;
-    }
-
-    let audioCtx = null;
-    function getAudioCtx() {
-      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function buzz(ms = 14) {
-      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
-    }
-
-    function playTone(freq, duration = 0.08, type = 'triangle', volume = 0.12, delay = 0) {
-      if (!state.sound) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(volume, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    }
-
-    const sfx = {
-      tap: () => { playTone(460, 0.055, 'triangle', 0.09); buzz(10); },
-      shuffle: () => {
-        [240, 320, 400, 520, 640].forEach((f, i) => playTone(f, 0.055, 'square', 0.045, i * 0.045));
-        buzz([15, 20, 15]);
-      },
-      peek: () => {
-        playTone(587, 0.09, 'sine', 0.11, 0);
-        playTone(880, 0.16, 'sine', 0.11, 0.07);
-        buzz(18);
-      },
-      siren: () => {
-        playTone(620, 0.14, 'sawtooth', 0.06, 0);
-        playTone(840, 0.14, 'sawtooth', 0.06, 0.13);
-        playTone(620, 0.16, 'sawtooth', 0.06, 0.26);
-        buzz([25, 30, 25]);
-      },
-      revealAll: () => {
-        [440, 554, 659, 880].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.1, i * 0.06));
-        buzz([20, 25, 35]);
-      },
-      caught: () => {
-        [523, 659, 784, 1047].forEach((f, i) => playTone(f, 0.14, 'triangle', 0.11, i * 0.055));
-        buzz([18, 20, 30]);
-      },
-      escaped: () => {
-        [360, 300, 230].forEach((f, i) => playTone(f, 0.15, 'sawtooth', 0.06, i * 0.09));
-        buzz([35, 20, 35]);
-      },
-      win: () => {
-        [523, 659, 784, 1047, 784, 1047].forEach((f, i) => playTone(f, 0.13, 'triangle', 0.12, i * 0.08));
-        buzz([25, 30, 45]);
-      },
-    };
-
-    function fireConfetti() {
+    const ConfettiFX = (() => {
       const canvas = document.getElementById('confettiCanvas');
-      if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const palette = ['#ffd93d', '#4dabf7', '#69db7c', '#ff6b6b', '#b197fc', '#ffa94d', '#f783ac'];
-      const particles = Array.from({ length: 65 }, () => ({
-        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
-        y: canvas.height * 0.55,
-        vx: (Math.random() - 0.5) * 13,
-        vy: -(Math.random() * 11 + 6),
-        size: Math.random() * 8 + 6,
-        color: palette[Math.floor(Math.random() * palette.length)],
-        rot: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 14,
-        life: 1,
-      }));
-      let frame = 0;
+      let particles = [];
+      let animId = null;
+      const colors = ['#ffd93d', '#ff6b6b', '#4dabf7', '#69db7c', '#b197fc', '#ffa94d'];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function burst(count = 65) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -Math.random() * 11 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            life: 1,
+          });
+        }
+        if (!animId) tick();
+      }
+
       function tick() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        particles.forEach(p => {
-          p.x += p.vx; p.y += p.vy; p.vy += 0.36; p.rot += p.vRot; p.life -= 0.016;
-          if (p.life > 0 && p.y < canvas.height + 20) {
-            alive = true;
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.36;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.life -= 0.015;
+          if (p.life > 0) {
             ctx.save();
             ctx.translate(p.x, p.y);
-            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.rotate(p.rot);
             ctx.fillStyle = p.color;
             ctx.strokeStyle = '#14141f';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 2;
             ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
             ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
             ctx.restore();
           }
         });
-        frame++;
-        if (alive && frame < 140) requestAnimationFrame(tick);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter((p) => p.life > 0 && p.y < canvas.height + 40);
+        if (particles.length > 0) {
+          animId = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          animId = null;
+        }
       }
-      requestAnimationFrame(tick);
+      return { burst };
+    })();
+  </script>
+
+  <!-- ==================== MAIN GAME STATE & UI LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'kallan_police_state_v3';
+    const DEFAULT_SHEET_ID = '1wCdZBz_6s6YUM7KlXaaJA_R-oXC4gi_mlrE6oUWCOuY';
+    const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbywJ2wQ8d6bqPyqltnqCKJuKZaP-EzwbNcY1TWR7pnNJVTVVgmZeLDe_IJl2fBSnEY4Dw/exec';
+
+    const DEFAULT_ROLES = [
+      { id: 'king', name: 'King', emoji: '👑', base: 1000, caughtDelta: 0, escapedDelta: 0, color: '#ffd93d', builtIn: true },
+      { id: 'police', name: 'Police', emoji: '👮', base: 500, caughtDelta: 300, escapedDelta: -300, color: '#4dabf7', builtIn: true },
+      { id: 'kallan', name: 'Kallan', emoji: '🥷', base: 0, caughtDelta: -200, escapedDelta: 600, color: '#ff6b6b', builtIn: true },
+      { id: 'citizen', name: 'Citizen', emoji: '😇', base: 250, caughtDelta: 0, escapedDelta: 0, color: '#69db7c', builtIn: true },
+    ];
+
+    function showToast(msg, color = '#ffd93d') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      banner.style.backgroundColor = color;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function cloneDefaultRoles() {
+      return DEFAULT_ROLES.map((r) => ({ ...r }));
+    }
+
+    function createInitialState() {
+      return {
+        darkMode: true,
+        soundEnabled: true,
+        activeTab: 'play',
+        players: ['Aarav', 'Diya', 'Kabir', 'Meera'],
+        roles: cloneDefaultRoles(),
+        rounds: [],
+        currentDeal: null,
+        selectedOutcome: null,
+        timer: {
+          enabled: true,
+          duration: 45,
+        },
+        profile: {
+          name: 'Aarav',
+          avatar: '😎',
+          signedInGoogle: false,
+          email: '',
+          uid: '',
+        },
+        room: {
+          code: '',
+          isHost: false,
+          playerName: 'Aarav',
+        },
+        sheets: {
+          sheetId: DEFAULT_SHEET_ID,
+          webhookUrl: DEFAULT_WEBHOOK_URL,
+          autoSync: false,
+          lastSync: '',
+        },
+      };
+    }
+
+    let state = loadState();
+    let activeRoomUnsub = null;
+    let suppressRemoteSync = false;
+
+    // Live countdown timer runtime state
+    let timerRemaining = Math.max(5, Number(state.timer?.duration) || 45);
+    let timerRunning = false;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          players: Array.isArray(parsed.players) && parsed.players.length > 0 ? parsed.players : base.players,
+          roles: Array.isArray(parsed.roles) && parsed.roles.length > 0 ? parsed.roles : cloneDefaultRoles(),
+          rounds: Array.isArray(parsed.rounds) ? parsed.rounds : [],
+          timer: { ...base.timer, ...(parsed.timer || {}) },
+          profile: { ...base.profile, ...(parsed.profile || {}) },
+          room: { ...base.room, ...(parsed.room || {}) },
+          sheets: { ...base.sheets, ...(parsed.sheets || {}) },
+        };
+      } catch (_) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function renderTimerUI() {
+      const card = document.getElementById('playTimerCard');
+      const display = document.getElementById('timerDisplay');
+      const bar = document.getElementById('timerProgressBar');
+      const toggleIcon = document.getElementById('timerToggleIcon');
+      const toggleText = document.getElementById('timerToggleText');
+      const toggleBtn = document.getElementById('btnTimerToggle');
+
+      const enabled = Boolean(state.timer && state.timer.enabled);
+      const duration = Math.max(5, Number(state.timer?.duration) || 45);
+      card.classList.toggle('hidden', !enabled);
+
+      const pct = Math.max(0, Math.min(100, (timerRemaining / duration) * 100));
+      display.textContent = timerRemaining === 0 ? "TIME'S UP!" : formatTimer(timerRemaining);
+      bar.style.width = `${pct}%`;
+
+      if (timerRemaining <= 5) {
+        bar.style.backgroundColor = '#ff6b6b';
+      } else if (pct <= 40) {
+        bar.style.backgroundColor = '#ffa94d';
+      } else {
+        bar.style.backgroundColor = '#69db7c';
+      }
+
+      if (timerRunning) {
+        toggleIcon.textContent = '⏸️';
+        toggleText.textContent = 'Pause';
+        toggleBtn.className = 'neo-btn px-3 py-2 bg-[#ffa94d] text-[#14141f] font-game font-bold text-xs flex items-center gap-1';
+      } else {
+        toggleIcon.textContent = '▶️';
+        toggleText.textContent = timerRemaining === 0 ? 'Restart' : 'Start';
+        toggleBtn.className = 'neo-btn px-3 py-2 bg-[#69db7c] text-[#14141f] font-game font-bold text-xs flex items-center gap-1';
+      }
+
+      const toggleEditor = document.getElementById('timerEnabledToggle');
+      const durationInput = document.getElementById('timerDurationInput');
+      if (toggleEditor) toggleEditor.checked = enabled;
+      if (durationInput && document.activeElement !== durationInput) {
+        durationInput.value = duration;
+      }
+      document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+        const val = Number(btn.dataset.timerPreset);
+        const active = val === duration;
+        btn.className = `timer-preset-btn neo-btn px-2.5 py-1 text-xs font-extrabold ${
+          active ? 'bg-[#ffd93d] text-[#14141f]' : 'bg-white dark:bg-[#1e1e2e] text-[#14141f] dark:text-white'
+        }`;
+      });
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+    }
+
+    function resetTimer(autoStart = false) {
+      stopTimerInterval();
+      timerRemaining = Math.max(5, Number(state.timer?.duration) || 45);
+      renderTimerUI();
+      if (autoStart && state.timer?.enabled) {
+        toggleTimer();
+      }
+    }
+
+    function toggleTimer() {
+      if (!state.timer?.enabled) return;
+      if (timerRunning) {
+        stopTimerInterval();
+        SoundFX.click();
+        renderTimerUI();
+        return;
+      }
+      if (timerRemaining <= 0) {
+        timerRemaining = Math.max(5, Number(state.timer?.duration) || 45);
+      }
+      timerRunning = true;
+      SoundFX.click();
+      renderTimerUI();
+      timerInterval = setInterval(() => {
+        timerRemaining -= 1;
+        if (timerRemaining <= 5 && timerRemaining > 0) {
+          SoundFX.tick();
+        }
+        if (timerRemaining <= 0) {
+          timerRemaining = 0;
+          stopTimerInterval();
+          SoundFX.alert();
+        }
+        renderTimerUI();
+      }, 1000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsString(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r');
+    }
+
+    function normalizeName(name) {
+      return String(name || '').trim().toLowerCase();
+    }
+
+    function isInOnlineRoom() {
+      return Boolean(state.room && state.room.code);
+    }
+
+    function getMyRoomIdentity() {
+      return (state.room && state.room.playerName) || (state.profile && state.profile.name) || '';
+    }
+
+    function canOpenCardAtIndex(idx) {
+      if (!state.currentDeal || !state.currentDeal.assignments[idx]) return false;
+      const item = state.currentDeal.assignments[idx];
+      if (item.revealed) return true;
+      if (!isInOnlineRoom()) return true;
+      const myName = normalizeName(getMyRoomIdentity());
+      if (!myName) return false;
+      return normalizeName(item.player) === myName;
     }
 
     function applyTheme() {
       const root = document.documentElement;
-      const isDark = state.theme === 'dark';
-      root.classList.toggle('dark', isDark);
-      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
-      document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+      if (state.darkMode) {
+        root.classList.add('dark');
+        document.getElementById('themeIcon').textContent = '☀️';
+        document.getElementById('themeLabel').textContent = 'Light';
+      } else {
+        root.classList.remove('dark');
+        document.getElementById('themeIcon').textContent = '🌙';
+        document.getElementById('themeLabel').textContent = 'Dark';
+      }
+      SoundFX.setEnabled(state.soundEnabled);
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
     }
 
-    function applySoundIcon() {
-      const el = document.getElementById('soundIcon');
-      if (el) el.textContent = state.sound ? '🔊' : '🔇';
-    }
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('kallan_police_v2');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.theme) state.theme = parsed.theme;
-          if (typeof parsed.sound === 'boolean') state.sound = parsed.sound;
-          if (typeof parsed.spreadsheetId === 'string' && parsed.spreadsheetId.trim()) state.spreadsheetId = parsed.spreadsheetId.trim();
-          if (typeof parsed.webhookUrl === 'string' && parsed.webhookUrl.trim()) state.webhookUrl = parsed.webhookUrl.trim();
-          else state.webhookUrl = DEFAULT_WEBHOOK_URL;
-          if (typeof parsed.lastSyncedAt === 'string') state.lastSyncedAt = parsed.lastSyncedAt;
-          if (parsed.profile && typeof parsed.profile === 'object') {
-            state.profile = { ...state.profile, ...parsed.profile };
-          }
-          if (Array.isArray(parsed.players) && parsed.players.length > 0) state.players = parsed.players;
-          if (Array.isArray(parsed.roles) && parsed.roles.length > 0) state.roles = parsed.roles;
-          if (Array.isArray(parsed.rounds)) state.rounds = parsed.rounds;
-          if (Array.isArray(parsed.currentDeal)) state.currentDeal = parsed.currentDeal;
-          if (typeof parsed.allRevealed === 'boolean') state.allRevealed = parsed.allRevealed;
-          if (parsed.outcome) state.outcome = parsed.outcome;
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        if (isActive) {
+          btn.className = 'nav-tab-btn py-2 px-1 rounded-xl border-[2.5px] border-[#14141f] dark:border-[#f5f5f5] bg-[#ffd93d] text-[#14141f] shadow-[2px_2px_0px_#14141f] dark:shadow-[2px_2px_0px_#000000] font-game font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition-all';
+        } else {
+          btn.className = 'nav-tab-btn py-2 px-1 rounded-xl border-[2.5px] border-transparent text-[#14141f] dark:text-zinc-300 font-game font-bold text-xs flex flex-col items-center justify-center gap-0.5 transition-all';
         }
-      } catch (e) { console.warn('Failed to load state:', e); }
-      applyTheme();
-      applySoundIcon();
-      syncWebhookUI();
-      syncProfileUI();
-    }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Failed to save state:', e); }
-      if (typeof window.pushRoomState === 'function') window.pushRoomState();
-    }
-
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(); saveState(); sfx.tap();
-    });
-
-    document.getElementById('soundToggleBtn').addEventListener('click', () => {
-      state.sound = !state.sound;
-      applySoundIcon(); saveState();
-      if (state.sound) sfx.tap();
-    });
-
-    function uid(prefix = 'id') {
-      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-    }
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-    function getActiveRoles() { return state.roles.filter(r => r.active); }
-    function getRoleById(id) { return state.roles.find(r => r.id === id); }
-    function getPlayerById(id) { return state.players.find(p => p.id === id); }
-    function getPlayerTotal(playerId) {
-      return state.rounds.reduce((sum, r) => sum + (Number(r.scores[playerId]) || 0), 0);
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
-      el.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
-        el.classList.remove('opacity-100', 'translate-y-0');
-      }, 2400);
-    }
-
-    function showConfirm(title, desc, onConfirm) {
-      sfx.tap();
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmDesc').textContent = desc;
-      confirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
-    }
-    document.getElementById('confirmCancel').addEventListener('click', () => {
-      sfx.tap(); document.getElementById('confirmModal').classList.add('hidden'); confirmCallback = null;
-    });
-    document.getElementById('confirmOk').addEventListener('click', () => {
-      sfx.tap(); document.getElementById('confirmModal').classList.add('hidden');
-      if (typeof confirmCallback === 'function') confirmCallback();
-      confirmCallback = null;
-    });
-
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isCurrent = btn.dataset.tab === tab;
-        btn.className = `tab-btn neo-btn flex flex-col items-center justify-center py-2 px-1 font-game font-bold ${
-          isCurrent ? 'bg-[#ffd93d] text-[#14141f] -translate-y-0.5' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-[#f8fafc]'
-        }`;
       });
       renderAll();
     }
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => { sfx.tap(); switchTab(btn.dataset.tab); });
-    });
 
-    function renderAll() {
+    function getActiveRoleDeck() {
       const pCount = state.players.length;
-      const rCount = getActiveRoles().length;
-      const roundNum = state.rounds.length + 1;
-      const matched = pCount >= 3 && pCount === rCount;
-
-      document.getElementById('headerRoundNum').textContent = roundNum;
-      document.getElementById('topPlayerCountText').textContent = `${pCount} Player${pCount === 1 ? '' : 's'}`;
-      document.getElementById('navPlayerCount').textContent = pCount;
-      document.getElementById('navRoleCount').textContent = rCount;
-
-      const badge = document.getElementById('headerMatchBadge');
-      if (matched) {
-        badge.className = 'inline-flex items-center text-[9px] font-extrabold px-2 py-0.5 neo-pill bg-[#69db7c] text-[#14141f] leading-none';
-        badge.textContent = `✅ ${rCount}R`;
-      } else {
-        badge.className = 'inline-flex items-center text-[9px] font-extrabold px-2 py-0.5 neo-pill bg-[#ffa94d] text-[#14141f] leading-none';
-        badge.textContent = `⚠️ ${rCount}R`;
+      if (pCount === 0) return [];
+      const deck = [];
+      state.roles.forEach((r) => {
+        deck.push({ ...r });
+      });
+      while (deck.length < pCount) {
+        const citizen = state.roles.find((r) => r.id === 'citizen') || state.roles[state.roles.length - 1] || DEFAULT_ROLES[3];
+        deck.push({ ...citizen, id: `${citizen.id}_${deck.length}` });
       }
+      if (deck.length > pCount) {
+        const priorityOrder = ['king', 'police', 'kallan'];
+        const chosen = [];
+        priorityOrder.forEach((pid) => {
+          const found = deck.find((d) => d.id === pid);
+          if (found && chosen.length < pCount) chosen.push(found);
+        });
+        for (const item of deck) {
+          if (chosen.length >= pCount) break;
+          if (!chosen.includes(item)) chosen.push(item);
+        }
+        return chosen;
+      }
+      return deck;
+    }
 
+    function checkMismatch() {
+      const pCount = state.players.length;
+      const rCount = state.roles.length;
       const banner = document.getElementById('mismatchBanner');
-      if (!matched) {
+      const badge = document.getElementById('headerMatchBadge');
+      const msg = document.getElementById('mismatchMessage');
+
+      if (pCount < 3) {
         banner.classList.remove('hidden');
-        document.getElementById('mismatchMessage').textContent =
-          pCount < 3
-            ? `Add at least ${3 - pCount} more player(s) to start playing (minimum 3 players).`
-            : `You have ${pCount} players and ${rCount} active roles. Toggle or add roles so both numbers match.`;
-      } else {
-        banner.classList.add('hidden');
+        msg.textContent = `Add at least 3 players to play (currently ${pCount}).`;
+        badge.textContent = `⚠️ ${pCount}P`;
+        badge.className = 'inline-flex items-center text-[9px] font-extrabold px-2 py-0.5 neo-pill bg-[#ff6b6b] text-[#14141f] leading-none';
+        return false;
+      }
+      if (rCount < pCount) {
+        banner.classList.remove('hidden');
+        msg.textContent = `${pCount} players need at least ${pCount} roles (currently ${rCount}). Extra seats auto-fill as Citizen.`;
+        badge.textContent = `⚠️ ${pCount}P/${rCount}R`;
+        badge.className = 'inline-flex items-center text-[9px] font-extrabold px-2 py-0.5 neo-pill bg-[#ffa94d] text-[#14141f] leading-none';
+        return true;
+      }
+      banner.classList.add('hidden');
+      badge.textContent = `✅ ${pCount}P`;
+      badge.className = 'inline-flex items-center text-[9px] font-extrabold px-2 py-0.5 neo-pill bg-[#69db7c] text-[#14141f] leading-none';
+      return true;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function handleShuffleDeal() {
+      if (isInOnlineRoom() && !state.room.isHost) {
+        SoundFX.alert();
+        showToast('Only the Room Host can shuffle and deal cards in an Online Room.', '#ffa94d');
+        return;
+      }
+      if (state.players.length < 2) {
+        SoundFX.alert();
+        showToast('Add at least 2 players first!', '#ff6b6b');
+        switchTab('players');
+        return;
+      }
+      const deck = shuffleArray(getActiveRoleDeck());
+      const assignments = state.players.map((playerName, idx) => {
+        const role = deck[idx] || DEFAULT_ROLES[3];
+        return {
+          player: playerName,
+          roleId: role.id,
+          roleName: role.name,
+          roleEmoji: role.emoji,
+          roleColor: role.color,
+          base: Number(role.base) || 0,
+          caughtDelta: Number(role.caughtDelta) || 0,
+          escapedDelta: Number(role.escapedDelta) || 0,
+          peeked: false,
+          revealed: false,
+        };
+      });
+
+      state.currentDeal = {
+        roundNumber: state.rounds.length + 1,
+        assignments,
+        revealedSpecial: false,
+        revealedAll: false,
+      };
+      state.selectedOutcome = null;
+      saveState();
+      SoundFX.shuffle();
+      resetTimer(false);
+      renderAll();
+      pushRoomState();
+    }
+
+    function togglePeekCard(idx) {
+      if (!state.currentDeal || !state.currentDeal.assignments[idx]) return;
+      const item = state.currentDeal.assignments[idx];
+      if (item.revealed) return;
+
+      if (!canOpenCardAtIndex(idx)) {
+        SoundFX.alert();
+        showToast(`Locked! In an Online Room, you can only open your own card (${getMyRoomIdentity() || 'set your name in Room'}).`, '#ffa94d');
+        return;
       }
 
+      item.peeked = !item.peeked;
+      saveState();
+      SoundFX.flip();
       renderPlayTab();
-      renderScoreboardTab();
-      renderPlayersTab();
-      renderRolesTab();
+    }
+
+    function handleRevealPoliceKallan() {
+      if (!state.currentDeal) return;
+      if (isInOnlineRoom() && !state.room.isHost) {
+        SoundFX.alert();
+        showToast('Only the Room Host can reveal roles across the room.', '#ffa94d');
+        return;
+      }
+      state.currentDeal.revealedSpecial = true;
+      state.currentDeal.assignments.forEach((a) => {
+        if (a.roleId === 'police' || a.roleId === 'kallan' || /police|kallan|thief|chor/i.test(a.roleName)) {
+          a.revealed = true;
+        }
+      });
+      saveState();
+      SoundFX.reveal();
+      renderPlayTab();
+      pushRoomState();
+    }
+
+    function handleRevealAll() {
+      if (!state.currentDeal) return;
+      if (isInOnlineRoom() && !state.room.isHost) {
+        SoundFX.alert();
+        showToast('Only the Room Host can reveal all cards.', '#ffa94d');
+        return;
+      }
+      state.currentDeal.revealedAll = true;
+      state.currentDeal.assignments.forEach((a) => {
+        a.revealed = true;
+      });
+      saveState();
+      SoundFX.reveal();
+      renderPlayTab();
+      pushRoomState();
+    }
+
+    function computeScoresForOutcome(outcome) {
+      if (!state.currentDeal) return {};
+      const scores = {};
+      state.currentDeal.assignments.forEach((a) => {
+        const base = Number(a.base) || 0;
+        const delta = outcome === 'caught' ? (Number(a.caughtDelta) || 0) : (Number(a.escapedDelta) || 0);
+        scores[a.player] = base + delta;
+      });
+      return scores;
+    }
+
+    function applyOutcome(outcome) {
+      if (!state.currentDeal) return;
+      state.selectedOutcome = outcome;
+      const computed = computeScoresForOutcome(outcome);
+      state.currentDeal.draftScores = computed;
+      saveState();
+      SoundFX.click();
+      renderRoundScoringPanel();
+    }
+
+    function handleDiscardDeal() {
+      state.currentDeal = null;
+      state.selectedOutcome = null;
+      saveState();
+      SoundFX.click();
+      resetTimer(false);
+      renderAll();
+      pushRoomState();
+    }
+
+    function handleSaveRoundNext() {
+      if (!state.currentDeal) return;
+      const scores = {};
+      state.players.forEach((p) => {
+        const inputEl = document.getElementById(`roundScoreInput_${encodeURIComponent(p)}`);
+        if (inputEl) {
+          scores[p] = Number(inputEl.value) || 0;
+        } else if (state.currentDeal.draftScores && state.currentDeal.draftScores[p] !== undefined) {
+          scores[p] = Number(state.currentDeal.draftScores[p]) || 0;
+        } else {
+          const match = state.currentDeal.assignments.find((a) => a.player === p);
+          scores[p] = match ? Number(match.base) || 0 : 0;
+        }
+      });
+
+      state.rounds.push({
+        round: state.rounds.length + 1,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        outcome: state.selectedOutcome || 'custom',
+        scores,
+      });
+
+      state.currentDeal = null;
+      state.selectedOutcome = null;
+      saveState();
+      SoundFX.win();
+      ConfettiFX.burst(55);
+      resetTimer(false);
+      renderAll();
+      pushRoomState();
+
+      if (state.sheets.autoSync && state.sheets.webhookUrl) {
+        syncToGoogleSheet(false);
+      }
+    }
+
+    function getTotalForPlayer(playerName) {
+      return state.rounds.reduce((sum, r) => sum + (Number(r.scores && r.scores[playerName]) || 0), 0);
     }
 
     function renderPlayTab() {
       const roundNum = state.rounds.length + 1;
+      document.getElementById('headerRoundNum').textContent = roundNum;
       document.getElementById('playRoundNum').textContent = roundNum;
-      document.getElementById('scoringRoundNum').textContent = roundNum;
+      document.getElementById('topPlayerCountText').textContent = `${state.players.length} ${state.players.length === 1 ? 'Player' : 'Players'}`;
 
       const grid = document.getElementById('dealGrid');
-      const scoringPanel = document.getElementById('roundScoringPanel');
-      const btnPoliceKallan = document.getElementById('btnRevealPoliceKallan');
-      const btnRevealAll = document.getElementById('btnRevealAll');
+      const btnSpecial = document.getElementById('btnRevealPoliceKallan');
+      const btnAll = document.getElementById('btnRevealAll');
       const statusText = document.getElementById('playStatusText');
       const hintBox = document.getElementById('playHintBox');
 
       if (!state.currentDeal) {
-        scoringPanel.style.display = 'none';
-        btnPoliceKallan.classList.add('hidden');
-        btnRevealAll.classList.add('hidden');
-        statusText.textContent = 'Ready to shuffle & deal';
-        hintBox.innerHTML = 'Tap <strong>Shuffle & Deal</strong> to secretly assign roles. Pass the device around so each player can tap their card to peek privately.';
-        grid.innerHTML = state.players.map(p => `
-          <div class="rounded-2xl p-4 sm:p-5 border-[3px] border-dashed border-[#14141f] dark:border-[#f5f5f5] bg-[#fff3c4] dark:bg-[#2a2a40] text-center flex flex-col items-center justify-center min-h-[130px]">
-            <div class="text-3xl mb-1.5">🎴</div>
-            <div class="font-game font-bold text-base truncate max-w-full">${escapeHtml(p.name)}</div>
-            <div class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 mt-0.5">Waiting for deal</div>
-          </div>
-        `).join('');
+        grid.innerHTML = '';
+        btnSpecial.classList.add('hidden');
+        btnAll.classList.add('hidden');
+        statusText.textContent = isInOnlineRoom() ? `Room ${state.room.code} • Ready` : 'Ready to shuffle & deal';
+        hintBox.innerHTML = isInOnlineRoom()
+          ? `Online Room <strong>${escapeHtml(state.room.code)}</strong>: Only <strong>your own card</strong> can be opened until the Host reveals roles.`
+          : 'Tap <strong>Shuffle & Deal</strong> to secretly assign roles. Pass the phone so each player can tap their card to peek.';
+        document.getElementById('roundScoringPanel').style.display = 'none';
       } else {
-        btnPoliceKallan.classList.remove('hidden');
-        btnRevealAll.classList.remove('hidden');
-        if (state.allRevealed) {
-          scoringPanel.style.display = 'block';
-          statusText.textContent = 'All roles revealed — score this round!';
-          hintBox.innerHTML = '<strong>All roles revealed!</strong> Select the Police vs. Kallan outcome below or edit points directly, then click <strong>Save Round & Next</strong>.';
-        } else {
-          scoringPanel.style.display = 'none';
-          statusText.textContent = 'Secret pass-and-play in progress';
-          hintBox.innerHTML = '<strong>Pass & Play:</strong> Each player taps their card to peek privately. Use <strong>Reveal Police & Kallan</strong> or <strong>Reveal All</strong> when the round ends.';
-        }
+        btnSpecial.classList.remove('hidden');
+        btnAll.classList.remove('hidden');
+        const totalCards = state.currentDeal.assignments.length;
+        const shownCount = state.currentDeal.assignments.filter((a) => a.peeked || a.revealed).length;
+        statusText.textContent = `${shownCount}/${totalCards} cards viewed`;
+        hintBox.innerHTML = isInOnlineRoom()
+          ? `Room <strong>${escapeHtml(state.room.code)}</strong>: You can only open <strong>${escapeHtml(getMyRoomIdentity() || 'your card')}</strong>. Other cards stay locked until revealed.`
+          : 'Tap your card to <strong>peek secretly</strong> (tap again to hide), or use <strong>Reveal</strong> buttons when ready to score.';
 
-        grid.innerHTML = state.currentDeal.map((entry, idx) => {
-          const player = getPlayerById(entry.playerId);
-          const role = getRoleById(entry.roleId);
-          if (!player || !role) return '';
-          if (entry.revealed) {
-            const c = COLOR_MAP[role.color] || COLOR_MAP.purple;
+        grid.innerHTML = state.currentDeal.assignments.map((item, idx) => {
+          const isOpen = item.peeked || item.revealed;
+          const allowed = canOpenCardAtIndex(idx);
+
+          if (!isOpen) {
             return `
-              <div style="animation-delay: ${idx * 45}ms" class="neo-card p-3.5 ${c.bg} ${c.text} text-center flex flex-col items-center justify-center min-h-[126px] animate-cardDeal">
-                <div class="text-4xl mb-1">${escapeHtml(role.emoji)}</div>
-                <div class="font-game font-bold text-base leading-tight">${escapeHtml(role.name)}</div>
-                <div class="text-[11px] font-extrabold mt-0.5 truncate max-w-full">${escapeHtml(player.name)}</div>
-                ${state.allRevealed ? `<span class="neo-pill mt-1.5 px-2.5 py-0.5 text-[10px] font-extrabold bg-white text-[#14141f]">${role.points} pts</span>` : ''}
-              </div>
+              <button type="button" onclick="togglePeekCard(${idx})"
+                style="animation-delay: ${idx * 45}ms"
+                class="animate-cardDeal neo-btn p-3.5 ${allowed ? 'bg-[#fff3c4] dark:bg-[#2a2a40]' : 'bg-zinc-200 dark:bg-zinc-800 opacity-85'} text-left flex flex-col justify-between min-h-[118px]">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-game font-bold text-sm truncate">${escapeHtml(item.player)}</span>
+                  <span class="text-xs px-1.5 py-0.5 rounded-md ${allowed ? 'bg-[#ffd93d]' : 'bg-zinc-400'} text-[#14141f] font-extrabold border border-[#14141f]">${allowed ? '🔒' : '🚫'}</span>
+                </div>
+                <div class="my-2 text-center">
+                  <div class="text-2xl leading-none">${allowed ? '🎴' : '🔐'}</div>
+                  <div class="text-[11px] font-extrabold mt-1 text-zinc-700 dark:text-zinc-200">${allowed ? 'Tap to Peek' : 'Own Card Only'}</div>
+                </div>
+                <div class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 text-center">${allowed ? 'Secret Role' : 'Locked'}</div>
+              </button>
             `;
           }
+
+          const bgStyle = item.roleColor || '#ffd93d';
           return `
-            <button type="button" onclick="openPeekModal(${idx})" style="animation-delay: ${idx * 45}ms"
-              class="neo-btn p-3.5 ${entry.peeked ? 'bg-[#69db7c] text-[#14141f]' : 'bg-[#ffffff] dark:bg-[#2a2a40] text-[#14141f] dark:text-[#f8fafc]'} text-center flex flex-col items-center justify-center min-h-[126px] animate-cardDeal">
-              <div class="text-3xl mb-1">${entry.peeked ? '🔒' : '❓'}</div>
-              <div class="font-game font-bold text-sm truncate max-w-full">${escapeHtml(player.name)}</div>
-              <span class="neo-pill mt-1.5 px-2.5 py-0.5 text-[10px] font-extrabold ${entry.peeked ? 'bg-white text-[#14141f]' : 'bg-[#ffd93d] text-[#14141f]'}">
-                ${entry.peeked ? 'Peeked' : 'Tap to Peek'}
-              </span>
+            <button type="button" onclick="togglePeekCard(${idx})"
+              class="animate-cardFlip neo-btn p-3.5 text-left flex flex-col justify-between min-h-[118px]"
+              style="background-color: ${bgStyle}; color: #14141f;">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-game font-bold text-sm truncate">${escapeHtml(item.player)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/90 text-[#14141f] font-extrabold border border-[#14141f]">
+                  ${item.revealed ? 'OPEN' : 'HIDE'}
+                </span>
+              </div>
+              <div class="my-1.5 text-center">
+                <div class="text-2xl leading-none">${escapeHtml(item.roleEmoji)}</div>
+                <div class="font-game font-bold text-base mt-1 leading-tight">${escapeHtml(item.roleName)}</div>
+              </div>
+              <div class="text-[10px] font-extrabold text-center opacity-85">
+                Base: ${item.base} pts
+              </div>
             </button>
           `;
         }).join('');
 
-        if (state.allRevealed) {
-          const hasPolice = state.currentDeal.some(e => {
-            const r = getRoleById(e.roleId);
-            return r?.key === 'police' || r?.name.toLowerCase() === 'police';
-          });
-          const hasKallan = state.currentDeal.some(e => {
-            const r = getRoleById(e.roleId);
-            return r?.key === 'kallan' || r?.name.toLowerCase() === 'kallan';
-          });
-          const quickWrap = document.getElementById('quickOutcomeWrap');
-          if (hasPolice && hasKallan) {
-            quickWrap.classList.remove('hidden');
-            document.getElementById('btnPoliceCaught').className = `neo-btn px-3 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1 ${state.outcome === 'caught' ? 'bg-[#69db7c] text-[#14141f]' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-white'}`;
-            document.getElementById('btnKallanEscaped').className = `neo-btn px-3 py-2.5 text-xs font-extrabold flex items-center justify-center gap-1 ${state.outcome === 'escaped' ? 'bg-[#ff6b6b] text-[#14141f]' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-white'}`;
-          } else {
-            quickWrap.classList.add('hidden');
-          }
-          document.getElementById('roundScoreInputs').innerHTML = state.currentDeal.map((entry, idx) => {
-            const player = getPlayerById(entry.playerId);
-            const role = getRoleById(entry.roleId);
-            if (!player || !role) return '';
-            return `
-              <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#fff8e7] dark:bg-[#2a2a40] border-[3px] border-[#14141f] dark:border-[#f5f5f5]">
-                <div class="min-w-0">
-                  <div class="font-extrabold text-sm truncate">${escapeHtml(player.name)}</div>
-                  <div class="text-xs font-bold text-zinc-600 dark:text-zinc-300 flex items-center gap-1">
-                    <span>${escapeHtml(role.emoji)}</span><span>${escapeHtml(role.name)}</span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <input type="number" step="50" value="${entry.tempPoints}" onchange="updateTempScore(${idx}, this.value)"
-                    class="neo-input w-24 px-3 py-2 text-right font-extrabold text-sm" />
-                  <span class="text-xs font-extrabold">pts</span>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
+        renderRoundScoringPanel();
       }
 
-      const sorted = [...state.players].map(p => ({ ...p, total: getPlayerTotal(p.id) })).sort((a, b) => b.total - a.total);
-      const maxScore = sorted[0]?.total ?? 0;
-      document.getElementById('miniStandings').innerHTML = sorted.map(p => {
-        const isLeader = state.rounds.length > 0 && p.total === maxScore && maxScore > 0;
+      const standingsEl = document.getElementById('miniStandings');
+      const ranked = [...state.players]
+        .map((p) => ({ name: p, total: getTotalForPlayer(p) }))
+        .sort((a, b) => b.total - a.total);
+
+      if (ranked.length === 0) {
+        standingsEl.innerHTML = '<span class="text-xs font-bold text-zinc-500">No players yet.</span>';
+      } else {
+        standingsEl.innerHTML = ranked.map((item, i) => {
+          const medal = i === 0 ? '👑 ' : '';
+          return `
+            <span class="neo-pill px-2.5 py-1 text-xs font-extrabold ${i === 0 ? 'bg-[#ffd93d] text-[#14141f]' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-white'}">
+              ${medal}${escapeHtml(item.name)}: ${item.total}
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderRoundScoringPanel() {
+      const panel = document.getElementById('roundScoringPanel');
+      if (!state.currentDeal) {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.style.display = 'block';
+      document.getElementById('scoringRoundNum').textContent = state.rounds.length + 1;
+
+      const btnCaught = document.getElementById('btnPoliceCaught');
+      const btnEscaped = document.getElementById('btnKallanEscaped');
+      btnCaught.className = `neo-btn py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1 ${
+        state.selectedOutcome === 'caught' ? 'bg-[#69db7c] text-[#14141f]' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-white'
+      }`;
+      btnEscaped.className = `neo-btn py-2.5 px-2 text-xs font-extrabold flex items-center justify-center gap-1 ${
+        state.selectedOutcome === 'escaped' ? 'bg-[#ff6b6b] text-[#14141f]' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-white'
+      }`;
+
+      const inputsWrap = document.getElementById('roundScoreInputs');
+      const draft = state.currentDeal.draftScores || {};
+      inputsWrap.innerHTML = state.players.map((p) => {
+        const assign = state.currentDeal.assignments.find((a) => a.player === p);
+        const val = draft[p] !== undefined ? draft[p] : (assign ? assign.base : 0);
         return `
-          <div class="neo-pill flex items-center gap-2 px-3.5 py-1.5 text-xs font-extrabold ${isLeader ? 'bg-[#ffd93d] text-[#14141f]' : 'bg-white dark:bg-[#2a2a40] text-[#14141f] dark:text-[#f8fafc]'}">
-            ${isLeader ? '<span>👑</span>' : ''}
-            <span>${escapeHtml(p.name)}</span>
-            <span class="px-1.5 py-0.5 rounded-full bg-[#14141f] text-white text-[11px]">${p.total}</span>
+          <div class="flex items-center justify-between gap-2 bg-[#fff8e7] dark:bg-[#2a2a40] p-2 rounded-xl border-[2px] border-[#14141f] dark:border-[#f5f5f5]">
+            <div class="min-w-0">
+              <span class="font-game font-bold text-sm truncate block">${escapeHtml(p)}</span>
+              ${assign ? `<span class="text-[10px] font-bold opacity-75">${escapeHtml(assign.roleEmoji)} ${escapeHtml(assign.roleName)}</span>` : ''}
+            </div>
+            <input id="roundScoreInput_${encodeURIComponent(p)}" type="number" value="${val}"
+              class="neo-input w-24 px-2.5 py-1.5 text-sm font-extrabold text-right" />
           </div>
         `;
       }).join('');
     }
 
-    document.getElementById('btnShuffleDeal').addEventListener('click', () => {
-      const activeRoles = getActiveRoles();
-      if (state.players.length < 3 || state.players.length !== activeRoles.length) {
-        showToast('Players and active roles count must match!');
-        return;
-      }
-      const pool = [...activeRoles];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      state.currentDeal = state.players.map((p, idx) => ({
-        playerId: p.id, roleId: pool[idx].id, revealed: false, peeked: false, tempPoints: Number(pool[idx].points) || 0,
-      }));
-      state.allRevealed = false; state.outcome = null;
-      saveState(); renderPlayTab(); sfx.shuffle();
-      showToast('Roles shuffled! Pass the phone to peek.');
-    });
-
-    function openPeekModal(idx) {
-      const entry = state.currentDeal?.[idx];
-      if (!entry) return;
-      const player = getPlayerById(entry.playerId);
-      if (!player) return;
-      sfx.tap(); activePeekIndex = idx;
-      document.getElementById('peekPlayerName').textContent = player.name;
-      document.getElementById('peekPassTarget').textContent = player.name;
-      document.getElementById('peekStepPass').classList.remove('hidden');
-      document.getElementById('peekStepRole').classList.add('hidden');
-      document.getElementById('peekModal').classList.remove('hidden');
-    }
-
-    document.getElementById('btnPeekReveal').addEventListener('click', () => {
-      const entry = state.currentDeal?.[activePeekIndex];
-      if (!entry) return;
-      const role = getRoleById(entry.roleId);
-      if (!role) return;
-      sfx.peek();
-      const c = COLOR_MAP[role.color] || COLOR_MAP.purple;
-      document.getElementById('peekRoleEmoji').textContent = role.emoji;
-      document.getElementById('peekRoleName').textContent = role.name;
-      document.getElementById('peekRoleCard').className = `rounded-2xl p-7 mb-4 border-[4px] border-[#14141f] dark:border-[#f5f5f5] shadow-[5px_5px_0px_#14141f] dark:shadow-[5px_5px_0px_#000000] -rotate-1 animate-cardFlip ${c.bg} ${c.text}`;
-      document.getElementById('peekStepPass').classList.add('hidden');
-      document.getElementById('peekStepRole').classList.remove('hidden');
-    });
-
-    document.getElementById('btnPeekHideClose').addEventListener('click', () => {
-      sfx.tap();
-      if (activePeekIndex !== null && state.currentDeal?.[activePeekIndex]) {
-        state.currentDeal[activePeekIndex].peeked = true;
-        saveState();
-      }
-      activePeekIndex = null;
-      document.getElementById('peekModal').classList.add('hidden');
-      renderPlayTab();
-    });
-
-    document.getElementById('btnRevealPoliceKallan').addEventListener('click', () => {
-      if (!state.currentDeal) return;
-      state.currentDeal.forEach(e => {
-        const r = getRoleById(e.roleId);
-        const lower = r?.name.toLowerCase() || '';
-        if (r?.key === 'police' || r?.key === 'kallan' || lower === 'police' || lower === 'kallan') {
-          e.revealed = true; e.peeked = true;
-        }
-      });
-      state.allRevealed = false;
-      saveState(); renderPlayTab(); sfx.siren();
-      showToast('Police & Kallan revealed! Other roles remain hidden.');
-    });
-
-    document.getElementById('btnRevealAll').addEventListener('click', () => {
-      if (!state.currentDeal) return;
-      state.currentDeal.forEach(e => { e.revealed = true; e.peeked = true; });
-      state.allRevealed = true;
-      saveState(); renderPlayTab(); sfx.revealAll();
-      showToast('All roles revealed! Score this round below.');
-    });
-
-    document.getElementById('btnPoliceCaught').addEventListener('click', () => {
-      if (!state.currentDeal) return;
-      state.outcome = 'caught';
-      state.currentDeal.forEach(e => { const r = getRoleById(e.roleId); if (r) e.tempPoints = Number(r.points) || 0; });
-      saveState(); renderPlayTab(); sfx.caught();
-    });
-
-    document.getElementById('btnKallanEscaped').addEventListener('click', () => {
-      if (!state.currentDeal) return;
-      state.outcome = 'escaped';
-      const policeEntry = state.currentDeal.find(e => { const r = getRoleById(e.roleId); return r?.key === 'police' || r?.name.toLowerCase() === 'police'; });
-      const kallanEntry = state.currentDeal.find(e => { const r = getRoleById(e.roleId); return r?.key === 'kallan' || r?.name.toLowerCase() === 'kallan'; });
-      const policePts = policeEntry ? (Number(getRoleById(policeEntry.roleId)?.points) || 500) : 500;
-      state.currentDeal.forEach(e => {
-        const r = getRoleById(e.roleId);
-        if (e === policeEntry) e.tempPoints = 0;
-        else if (e === kallanEntry) e.tempPoints = policePts;
-        else if (r) e.tempPoints = Number(r.points) || 0;
-      });
-      saveState(); renderPlayTab(); sfx.escaped();
-    });
-
-    function updateTempScore(idx, val) {
-      if (!state.currentDeal?.[idx]) return;
-      state.currentDeal[idx].tempPoints = Number(val) || 0;
-      state.outcome = null;
-      saveState();
-    }
-
-    document.getElementById('btnDiscardDeal').addEventListener('click', () => {
-      showConfirm('Discard current deal?', 'This round will not be saved to the scoreboard.', () => {
-        state.currentDeal = null; state.allRevealed = false; state.outcome = null;
-        saveState(); renderPlayTab();
-      });
-    });
-
-    document.getElementById('btnSaveRoundNext').addEventListener('click', () => {
-      if (!state.currentDeal) return;
-      const scores = {};
-      state.currentDeal.forEach(e => { scores[e.playerId] = Number(e.tempPoints) || 0; });
-      state.rounds.push({
-        id: uid('rd'),
-        timestamp: new Date().toLocaleString(),
-        outcome: state.outcome === 'caught' ? 'Police Caught Kallan' : state.outcome === 'escaped' ? 'Kallan Escaped' : 'Custom',
-        scores,
-      });
-      state.currentDeal = null; state.allRevealed = false; state.outcome = null;
-      saveState(); renderAll(); sfx.win(); fireConfetti();
-      showToast(`Round ${state.rounds.length} saved! Unlimited rounds active.`);
-      if (state.webhookUrl && state.webhookUrl.trim()) syncScoreboardToGoogleSheet(false);
-    });
-
     function renderScoreboardTab() {
-      const thead = document.getElementById('scoreboardHead');
-      const tbody = document.getElementById('scoreboardBody');
-      const emptyEl = document.getElementById('scoreboardEmpty');
-      const totals = state.players.map(p => getPlayerTotal(p.id));
-      const maxTotal = Math.max(0, ...totals);
+      const head = document.getElementById('scoreboardHead');
+      const body = document.getElementById('scoreboardBody');
+      const empty = document.getElementById('scoreboardEmpty');
 
-      thead.innerHTML = `<tr><th class="py-3 px-3.5 whitespace-nowrap border-r-[2.5px] border-[#14141f] dark:border-[#f5f5f5]">Round</th>${state.players.map(p => `<th class="py-3 px-3.5 whitespace-nowrap border-r-[2px] border-[#14141f]/30 dark:border-[#f5f5f5]/30 last:border-r-0">${escapeHtml(p.name)}</th>`).join('')}</tr>`;
-
-      if (state.rounds.length === 0) {
-        tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return;
-      }
-      emptyEl.classList.add('hidden');
-      const roundRows = state.rounds.map((r, rIdx) => `
-        <tr class="hover:bg-[#fff8e7] dark:hover:bg-[#2a2a40]">
-          <td class="py-2.5 px-3.5 font-game font-bold text-xs whitespace-nowrap border-r-[2.5px] border-[#14141f] dark:border-[#f5f5f5]">R${rIdx + 1}</td>
-          ${state.players.map(p => `
-            <td class="py-1.5 px-2.5 border-r-[2px] border-[#14141f]/20 dark:border-[#f5f5f5]/20 last:border-r-0">
-              <input type="number" step="50" value="${Number(r.scores[p.id]) || 0}" onchange="editPastScore(${rIdx}, '${p.id}', this.value)"
-                class="w-20 px-2 py-1 rounded-lg border-2 border-[#14141f] dark:border-[#f5f5f5] bg-[#fffdf5] dark:bg-[#14141f] text-[#14141f] dark:text-[#f8fafc] font-extrabold text-xs text-right focus:outline-none focus:bg-[#ffd93d] focus:text-[#14141f]" />
-            </td>
-          `).join('')}
-        </tr>
-      `).join('');
-
-      const totalRow = `
-        <tr class="bg-[#69db7c] text-[#14141f] font-extrabold border-t-[3px] border-[#14141f] dark:border-[#f5f5f5]">
-          <td class="py-3 px-3.5 font-game text-xs uppercase whitespace-nowrap border-r-[2.5px] border-[#14141f]">Total</td>
-          ${state.players.map(p => {
-            const t = getPlayerTotal(p.id);
-            const isLeader = t === maxTotal && maxTotal > 0;
-            return `<td class="py-3 px-3.5 whitespace-nowrap font-game text-sm border-r-[2px] border-[#14141f]/25 last:border-r-0 ${isLeader ? 'bg-[#ffd93d]' : ''}"><span class="inline-flex items-center gap-1">${isLeader ? '<span>👑</span>' : ''}<span>${t}</span></span></td>`;
-          }).join('')}
+      head.innerHTML = `
+        <tr>
+          <th class="py-2.5 px-3 border-r-[2.5px] border-[#14141f]">Rnd</th>
+          ${state.players.map((p) => `<th class="py-2.5 px-3 border-r-[2.5px] border-[#14141f] last:border-r-0">${escapeHtml(p)}</th>`).join('')}
         </tr>
       `;
-      tbody.innerHTML = roundRows + totalRow;
+
+      if (state.rounds.length === 0) {
+        body.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        const rowsHtml = state.rounds.map((r, rIdx) => {
+          return `
+            <tr>
+              <td class="py-2 px-3 font-extrabold text-xs bg-[#fff3c4] dark:bg-[#2a2a40] border-r-[2.5px] border-[#14141f] dark:border-[#f5f5f5]">#${r.round || (rIdx + 1)}</td>
+              ${state.players.map((p) => {
+                const scoreVal = Number(r.scores && r.scores[p]) || 0;
+                return `
+                  <td class="py-1.5 px-2 border-r-[2.5px] border-[#14141f] dark:border-[#f5f5f5] last:border-r-0">
+                    <input type="number" value="${scoreVal}"
+                      onchange="updateRoundCell(${rIdx}, '${escapeJsString(p)}', this.value)"
+                      class="w-16 px-1.5 py-1 rounded-lg border-2 border-[#14141f]/30 dark:border-white/25 bg-transparent font-extrabold text-xs text-center focus:outline-none focus:border-[#14141f] dark:focus:border-[#ffd93d]" />
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+        }).join('');
+
+        const totalRowHtml = `
+          <tr class="bg-[#ffd93d] text-[#14141f] font-extrabold">
+            <td class="py-2.5 px-3 font-game text-xs border-r-[2.5px] border-[#14141f]">TOTAL</td>
+            ${state.players.map((p) => `<td class="py-2.5 px-3 font-game text-sm border-r-[2.5px] border-[#14141f] last:border-r-0">${getTotalForPlayer(p)}</td>`).join('')}
+          </tr>
+        `;
+        body.innerHTML = rowsHtml + totalRowHtml;
+      }
+
+      const syncLabel = document.getElementById('lastSheetSyncText');
+      syncLabel.textContent = state.sheets.lastSync
+        ? `Sheet ID: ${state.sheets.sheetId} • Last sync: ${state.sheets.lastSync}`
+        : `Sheet ID: ${state.sheets.sheetId} • Ready`;
     }
 
-    function editPastScore(roundIdx, playerId, val) {
+    function updateRoundCell(roundIdx, playerName, newVal) {
       if (!state.rounds[roundIdx]) return;
-      state.rounds[roundIdx].scores[playerId] = Number(val) || 0;
-      saveState(); renderScoreboardTab(); renderPlayTab();
-      showToast('Score updated');
-      if (state.webhookUrl && state.webhookUrl.trim()) syncScoreboardToGoogleSheet(false);
+      if (!state.rounds[roundIdx].scores) state.rounds[roundIdx].scores = {};
+      state.rounds[roundIdx].scores[playerName] = Number(newVal) || 0;
+      saveState();
+      SoundFX.click();
+      renderScoreboardTab();
+      renderPlayTab();
+      pushRoomState();
     }
 
-    document.getElementById('btnUndoRound').addEventListener('click', () => {
+    function handleUndoRound() {
       if (state.rounds.length === 0) return;
-      showConfirm('Undo last round?', `Remove Round ${state.rounds.length} from the scoreboard?`, () => {
-        state.rounds.pop(); saveState(); renderAll(); showToast('Last round undone');
-        if (state.webhookUrl && state.webhookUrl.trim()) syncScoreboardToGoogleSheet(false);
-      });
-    });
-
-    document.getElementById('btnResetGame').addEventListener('click', () => {
-      showConfirm('Reset game?', 'All round scores will be cleared. Players and roles remain saved.', () => {
-        state.rounds = []; state.currentDeal = null; state.allRevealed = false; state.outcome = null;
-        saveState(); renderAll(); showToast('Game reset!');
-      });
-    });
-
-    function openSheetsModal() {
-      sfx.tap(); syncWebhookUI();
-      document.getElementById('sheetsModal').classList.remove('hidden');
-    }
-    function closeSheetsModal() {
-      sfx.tap(); document.getElementById('sheetsModal').classList.add('hidden');
-    }
-    document.getElementById('openSheetsModalBtn').addEventListener('click', openSheetsModal);
-    document.getElementById('btnBoardOpenSheetsModal').addEventListener('click', openSheetsModal);
-
-    function saveSheetsConfigFromModal() {
-      state.spreadsheetId = document.getElementById('modalSpreadsheetId').value.trim() || DEFAULT_SPREADSHEET_ID;
-      state.webhookUrl = document.getElementById('modalWebhookUrl').value.trim() || DEFAULT_WEBHOOK_URL;
-      saveState(); syncWebhookUI(); showToast('Google Sheets settings saved!');
-    }
-    document.getElementById('btnSaveSheetsConfig').addEventListener('click', () => { sfx.tap(); saveSheetsConfigFromModal(); });
-
-    document.getElementById('btnCopyAppsScript').addEventListener('click', () => {
-      sfx.tap();
-      const ta = document.createElement('textarea');
-      ta.value = document.getElementById('appsScriptSnippet').textContent || '';
-      ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast('Apps Script code copied!'); } catch (e) { showToast('Unable to copy automatically.'); }
-      document.body.removeChild(ta);
-    });
-
-    function syncScoreboardToGoogleSheet(isTest = false) {
-      const sheetId = (state.spreadsheetId || DEFAULT_SPREADSHEET_ID).trim();
-      const endpoint = (state.webhookUrl || '').trim();
-      if (!endpoint) { showToast('Add your Apps Script Web App URL in Sheet Setup.'); openSheetsModal(); return; }
-
-      const payload = {
-        sheetTitle: DEFAULT_SHEET_TITLE,
-        spreadsheetId: sheetId,
-        isTest: Boolean(isTest),
-        updatedAt: new Date().toISOString(),
-        totalRounds: state.rounds.length,
-        players: state.players.map(p => ({ id: p.id, name: p.name, total: getPlayerTotal(p.id) })),
-        rounds: state.rounds.map((r, idx) => ({
-          roundNumber: idx + 1, timestamp: r.timestamp || '', outcome: r.outcome || 'Custom', scores: r.scores || {},
-        })),
-      };
-
-      fetch(endpoint, {
-        method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload),
-      })
-        .then(() => {
-          state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          saveState(); syncWebhookUI();
-          showToast(isTest ? 'Test ping sent to Google Sheet!' : `Synced ${state.rounds.length} round(s) to Google Sheet!`);
-        })
-        .catch(() => showToast('Sync request failed. Check Web App URL.'));
+      state.rounds.pop();
+      state.rounds.forEach((r, idx) => { r.round = idx + 1; });
+      saveState();
+      SoundFX.click();
+      renderAll();
+      pushRoomState();
     }
 
-    document.getElementById('btnTestSheetsConn').addEventListener('click', () => { sfx.tap(); saveSheetsConfigFromModal(); syncScoreboardToGoogleSheet(true); });
-    document.getElementById('btnModalSyncNow').addEventListener('click', () => { sfx.tap(); saveSheetsConfigFromModal(); syncScoreboardToGoogleSheet(false); });
-    document.getElementById('btnBoardSyncSheet').addEventListener('click', () => { sfx.tap(); syncScoreboardToGoogleSheet(false); });
-
-    function buildScoreboardRows() {
-      const headers = ['Round', 'Timestamp', 'Outcome', ...state.players.map(p => p.name)];
-      const rows = state.rounds.map((r, idx) => [`R${idx + 1}`, r.timestamp || '', r.outcome || 'Custom', ...state.players.map(p => Number(r.scores[p.id]) || 0)]);
-      const totalsRow = ['TOTAL', '', '', ...state.players.map(p => getPlayerTotal(p.id))];
-      return { headers, rows, totalsRow };
+    function handleResetGame() {
+      state.rounds = [];
+      state.currentDeal = null;
+      state.selectedOutcome = null;
+      saveState();
+      SoundFX.alert();
+      resetTimer(false);
+      showToast('All rounds and scores reset to zero!', '#ff6b6b');
+      renderAll();
+      pushRoomState();
     }
-
-    document.getElementById('btnCopySheets').addEventListener('click', () => {
-      sfx.tap();
-      const { headers, rows, totalsRow } = buildScoreboardRows();
-      const tsv = [headers, ...rows, totalsRow].map(row => row.map(c => String(c).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
-      const ta = document.createElement('textarea');
-      ta.value = tsv; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast('Copied TSV! Paste into Google Sheets.'); } catch (e) { showToast('Copy failed.'); }
-      document.body.removeChild(ta);
-    });
-
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      sfx.tap();
-      const { headers, rows, totalsRow } = buildScoreboardRows();
-      const esc = (v) => /[",\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-      const csv = [headers, ...rows, totalsRow].map(row => row.map(esc).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `kallan_police_scores_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-      showToast('CSV downloaded!');
-    });
 
     function renderPlayersTab() {
       document.getElementById('playersCountText').textContent = state.players.length;
-      document.getElementById('playersList').innerHTML = state.players.map((p, idx) => `
-        <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-[#fff8e7] dark:bg-[#2a2a40] border-[3px] border-[#14141f] dark:border-[#f5f5f5] shadow-[3px_3px_0px_#14141f] dark:shadow-[3px_3px_0px_#000000]">
-          <div class="w-9 h-9 rounded-xl bg-[#ffd93d] border-[2.5px] border-[#14141f] text-[#14141f] font-game font-bold text-sm flex items-center justify-center shrink-0">${idx + 1}</div>
-          <input type="text" maxlength="24" value="${escapeHtml(p.name)}" onchange="renamePlayer('${p.id}', this.value)" class="neo-input flex-1 min-w-0 px-3 py-1.5 text-sm font-bold" />
-          <button type="button" onclick="removePlayer('${p.id}')" title="Remove player" class="neo-btn p-2 bg-[#ff6b6b] text-[#14141f] text-xs shrink-0">🗑️</button>
+      const list = document.getElementById('playersList');
+      list.innerHTML = state.players.map((p, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#fff8e7] dark:bg-[#2a2a40] border-[2.5px] border-[#14141f] dark:border-[#f5f5f5]">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="w-6 h-6 rounded-full bg-[#ffd93d] text-[#14141f] text-xs font-extrabold flex items-center justify-center border border-[#14141f] shrink-0">${idx + 1}</span>
+            <input type="text" value="${escapeHtml(p)}" maxlength="24"
+              onchange="renamePlayer(${idx}, this.value)"
+              class="neo-input flex-1 px-2.5 py-1 text-sm font-bold min-w-0" />
+          </div>
+          <button type="button" onclick="removePlayer(${idx})" title="Remove Player"
+            class="neo-btn px-2.5 py-1.5 bg-[#ff6b6b] text-[#14141f] font-game font-bold text-xs shrink-0">
+            ✕
+          </button>
         </div>
       `).join('');
     }
 
-    document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('newPlayerName');
-      const name = input.value.trim();
-      if (!name) return;
-      const newPlayer = { id: uid('p'), name };
-      state.players.push(newPlayer);
-      state.rounds.forEach(r => { if (r && r.scores && typeof r.scores[newPlayer.id] === 'undefined') r.scores[newPlayer.id] = 0; });
-      input.value = ''; state.currentDeal = null; state.allRevealed = false;
-      saveState(); renderAll(); sfx.tap(); showToast(`Added ${name}`);
-    });
-
-    document.getElementById('btnQuickAddPlayer').addEventListener('click', () => {
-      const name = `Player ${state.players.length + 1}`;
-      const newPlayer = { id: uid('p'), name };
-      state.players.push(newPlayer);
-      state.rounds.forEach(r => { if (r && r.scores && typeof r.scores[newPlayer.id] === 'undefined') r.scores[newPlayer.id] = 0; });
-      state.currentDeal = null; state.allRevealed = false;
-      saveState(); renderAll(); sfx.tap(); showToast(`Added ${name}`);
-    });
-
-    function renamePlayer(id, newName) {
-      const p = getPlayerById(id);
-      if (!p) return;
-      const trimmed = newName.trim();
-      if (!trimmed) { renderPlayersTab(); return; }
-      p.name = trimmed; saveState(); renderAll();
+    function addPlayer(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return;
+      if (state.players.includes(clean)) {
+        showToast('That player name is already in the game.', '#ffa94d');
+        return;
+      }
+      state.players.push(clean);
+      state.rounds.forEach((r) => {
+        if (!r.scores) r.scores = {};
+        if (r.scores[clean] === undefined) r.scores[clean] = 0;
+      });
+      saveState();
+      SoundFX.click();
+      renderAll();
+      pushRoomState();
     }
 
-    function removePlayer(id) {
-      if (state.players.length <= 1) { showToast('At least 1 player is required.'); return; }
-      const p = getPlayerById(id);
-      state.players = state.players.filter(pl => pl.id !== id);
-      state.currentDeal = null; state.allRevealed = false;
-      saveState(); renderAll(); sfx.tap(); showToast(`Removed ${p?.name || 'player'}`);
+    function renamePlayer(idx, newName) {
+      const clean = String(newName || '').trim();
+      if (!clean || !state.players[idx]) return;
+      const oldName = state.players[idx];
+      if (oldName === clean) return;
+      state.players[idx] = clean;
+      state.rounds.forEach((r) => {
+        if (r.scores && r.scores[oldName] !== undefined) {
+          r.scores[clean] = r.scores[oldName];
+          delete r.scores[oldName];
+        }
+      });
+      saveState();
+      SoundFX.click();
+      renderAll();
+      pushRoomState();
+    }
+
+    function removePlayer(idx) {
+      if (!state.players[idx]) return;
+      const removed = state.players[idx];
+      state.players.splice(idx, 1);
+      state.rounds.forEach((r) => {
+        if (r.scores && r.scores[removed] !== undefined) {
+          delete r.scores[removed];
+        }
+      });
+      state.currentDeal = null;
+      saveState();
+      SoundFX.click();
+      renderAll();
+      pushRoomState();
     }
 
     function renderRolesTab() {
-      document.getElementById('rolesActiveBadge').textContent = `${getActiveRoles().length} Active`;
-      document.getElementById('rolesList').innerHTML = state.roles.map(r => {
-        const c = COLOR_MAP[r.color] || COLOR_MAP.purple;
-        return `
-          <div class="rounded-2xl p-4 border-[3px] border-[#14141f] dark:border-[#f5f5f5] shadow-[4px_4px_0px_#14141f] dark:shadow-[4px_4px_0px_#000000] flex items-center justify-between gap-3 ${r.active ? `${c.bg} ${c.text}` : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 opacity-75'}">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="text-3xl shrink-0">${escapeHtml(r.emoji)}</div>
-              <div class="min-w-0">
-                <div class="font-game font-bold text-base truncate flex items-center gap-1.5">
-                  <span>${escapeHtml(r.name)}</span>
-                  ${r.isDefault ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#14141f] border-2 border-[#14141f] font-extrabold">CORE</span>' : ''}
-                </div>
-                <div class="text-xs font-extrabold">${r.points} pts</div>
-              </div>
+      const list = document.getElementById('rolesList');
+      list.innerHTML = state.roles.map((r, idx) => `
+        <div class="p-3 rounded-2xl bg-[#fff8e7] dark:bg-[#2a2a40] border-[2.5px] border-[#14141f] dark:border-[#f5f5f5] space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xl">${escapeHtml(r.emoji)}</span>
+              <span class="font-game font-bold text-sm truncate">${escapeHtml(r.name)}</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="toggleRoleActive('${r.id}')" class="neo-btn px-2.5 py-1.5 text-[11px] font-extrabold ${r.active ? 'bg-[#69db7c] text-[#14141f]' : 'bg-white text-[#14141f]'}">${r.active ? 'ON' : 'OFF'}</button>
-              <button type="button" onclick="openEditRoleModal('${r.id}')" class="neo-btn p-2 bg-white text-[#14141f] text-xs">✏️</button>
-              ${!r.isDefault ? `<button type="button" onclick="deleteRole('${r.id}')" class="neo-btn p-2 bg-[#ff6b6b] text-[#14141f] text-xs">🗑️</button>` : ''}
+            ${!r.builtIn ? `<button type="button" onclick="deleteCustomRole(${idx})" class="neo-btn px-2 py-0.5 bg-[#ff6b6b] text-[#14141f] text-xs font-extrabold">Delete</button>` : `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#ffd93d] text-[#14141f]">Core</span>`}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase opacity-75 mb-0.5">Base</label>
+              <input type="number" value="${r.base}" onchange="updateRoleField(${idx}, 'base', this.value)"
+                class="neo-input w-full px-2 py-1 text-xs font-extrabold text-center" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase opacity-75 mb-0.5">Caught Δ</label>
+              <input type="number" value="${r.caughtDelta}" onchange="updateRoleField(${idx}, 'caughtDelta', this.value)"
+                class="neo-input w-full px-2 py-1 text-xs font-extrabold text-center" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase opacity-75 mb-0.5">Escaped Δ</label>
+              <input type="number" value="${r.escapedDelta}" onchange="updateRoleField(${idx}, 'escapedDelta', this.value)"
+                class="neo-input w-full px-2 py-1 text-xs font-extrabold text-center" />
             </div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
     }
 
-    document.getElementById('addRoleForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const emoji = document.getElementById('newRoleEmoji').value.trim() || '🃏';
-      const name = document.getElementById('newRoleName').value.trim();
-      const points = Number(document.getElementById('newRolePoints').value) || 0;
-      const color = document.getElementById('newRoleColor').value;
-      if (!name) { showToast('Please enter a role name.'); return; }
-      state.roles.push({ id: uid('r'), name, emoji, points, color, active: true, isDefault: false });
-      document.getElementById('newRoleName').value = ''; state.currentDeal = null; state.allRevealed = false;
-      saveState(); renderAll(); sfx.tap(); showToast(`Custom role "${name}" added!`);
+    function updateRoleField(idx, field, val) {
+      if (!state.roles[idx]) return;
+      state.roles[idx][field] = Number(val) || 0;
+      saveState();
+      SoundFX.click();
+    }
+
+    function deleteCustomRole(idx) {
+      if (!state.roles[idx] || state.roles[idx].builtIn) return;
+      state.roles.splice(idx, 1);
+      saveState();
+      SoundFX.click();
+      renderAll();
+    }
+
+    function buildTableTsv() {
+      const headers = ['Round', 'Time', ...state.players];
+      const lines = [headers.join('\t')];
+      state.rounds.forEach((r, idx) => {
+        const row = [
+          r.round || (idx + 1),
+          r.time || '',
+          ...state.players.map((p) => Number(r.scores && r.scores[p]) || 0),
+        ];
+        lines.push(row.join('\t'));
+      });
+      lines.push(['TOTAL', '', ...state.players.map((p) => getTotalForPlayer(p))].join('\t'));
+      return lines.join('\n');
+    }
+
+    function buildTableCsv() {
+      const headers = ['Round', 'Time', ...state.players];
+      const lines = [headers.map(csvCell).join(',')];
+      state.rounds.forEach((r, idx) => {
+        const row = [
+          r.round || (idx + 1),
+          r.time || '',
+          ...state.players.map((p) => Number(r.scores && r.scores[p]) || 0),
+        ];
+        lines.push(row.map(csvCell).join(','));
+      });
+      lines.push(['TOTAL', '', ...state.players.map((p) => getTotalForPlayer(p))].map(csvCell).join(','));
+      return lines.join('\n');
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? '');
+      if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    }
+
+    async function syncToGoogleSheet(isTest = false) {
+      const url = (document.getElementById('webhookUrlInput').value || state.sheets.webhookUrl || DEFAULT_WEBHOOK_URL).trim();
+      state.sheets.webhookUrl = url;
+      state.sheets.autoSync = document.getElementById('autoSyncToggle').checked;
+      saveState();
+
+      const statusMsg = document.getElementById('webhookStatusMsg');
+      if (!url) {
+        statusMsg.textContent = 'Please enter a valid Apps Script Web App URL.';
+        return;
+      }
+
+      statusMsg.textContent = isTest ? 'Testing connection to Google Apps Script...' : 'Syncing rounds & totals to Google Sheet...';
+
+      const payload = {
+        action: isTest ? 'ping' : 'syncScores',
+        sheetId: state.sheets.sheetId || DEFAULT_SHEET_ID,
+        players: state.players,
+        rounds: state.rounds,
+        totals: state.players.map((p) => ({ player: p, total: getTotalForPlayer(p) })),
+        syncedAt: new Date().toISOString(),
+      };
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.sheets.lastSync = nowStr;
+        saveState();
+        SoundFX.win();
+        statusMsg.textContent = isTest
+          ? `Ping sent successfully at ${nowStr}! Check your Google Sheet.`
+          : `Synced ${state.rounds.length} round(s) at ${nowStr}!`;
+        renderScoreboardTab();
+      } catch (err) {
+        SoundFX.alert();
+        statusMsg.textContent = `Sync failed: ${err.message || 'Network error'}`;
+      }
+    }
+
+    function renderProfileUI() {
+      const p = state.profile || {};
+      document.getElementById('headerProfileAvatar').textContent = p.avatar || '😎';
+      document.getElementById('profileDisplayNameInput').value = p.name || '';
+
+      document.querySelectorAll('.avatar-choice').forEach((btn) => {
+        const active = btn.dataset.avatar === p.avatar;
+        btn.className = `avatar-choice neo-btn py-1.5 text-base ${active ? 'bg-[#ffd93d] text-[#14141f]' : 'bg-white dark:bg-[#14141f]'}`;
+      });
+
+      const dot = document.getElementById('profileAuthDot');
+      const banner = document.getElementById('profileStatusBanner');
+      const signOutBtn = document.getElementById('btnSignOutAccount');
+
+      if (p.signedInGoogle) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#14141f] inline-block';
+        banner.textContent = `Signed in with Google (${p.email || p.name || 'Account'})`;
+        signOutBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-700 inline-block';
+        banner.textContent = `Guest Profile: ${p.avatar || '😎'} ${p.name || 'Player 1'}`;
+        signOutBtn.classList.add('hidden');
+      }
+    }
+
+    function renderRoomUI() {
+      const dot = document.getElementById('roomStatusDot');
+      const banner = document.getElementById('roomStatusBanner');
+      const activeCard = document.getElementById('roomActiveCard');
+      const lobbyControls = document.getElementById('roomLobbyControls');
+
+      document.getElementById('roomPlayerNameInput').value = state.room.playerName || state.profile.name || '';
+
+      if (isInOnlineRoom()) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#14141f] inline-block';
+        activeCard.classList.remove('hidden');
+        lobbyControls.classList.add('hidden');
+        document.getElementById('activeRoomCodeDisplay').textContent = state.room.code;
+        document.getElementById('activeRoomRoleLabel').textContent = state.room.isHost ? 'Host' : 'Player';
+        document.getElementById('activeRoomPlayerCount').textContent = state.players.length;
+        banner.textContent = `Connected to Room ${state.room.code} • Own-card-only lock is active.`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-700 inline-block';
+        activeCard.classList.add('hidden');
+        lobbyControls.classList.remove('hidden');
+        banner.textContent = 'Local Pass-and-Play Mode • Create or join a room code to sync across devices.';
+      }
+    }
+
+    function renderAll() {
+      applyTheme();
+      checkMismatch();
+      renderTimerUI();
+      renderPlayTab();
+      renderScoreboardTab();
+      renderPlayersTab();
+      renderRolesTab();
+      renderProfileUI();
+      renderRoomUI();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      SoundFX.click();
+      applyTheme();
     });
 
-    function toggleRoleActive(id) {
-      const r = getRoleById(id);
-      if (!r) return;
-      r.active = !r.active; state.currentDeal = null; state.allRevealed = false;
-      saveState(); renderAll(); sfx.tap();
-    }
-
-    function deleteRole(id) {
-      const r = getRoleById(id);
-      if (!r) return;
-      state.roles = state.roles.filter(role => role.id !== id);
-      state.currentDeal = null; state.allRevealed = false;
-      saveState(); renderAll(); sfx.tap(); showToast(`Deleted "${r.name}"`);
-    }
-
-    function openEditRoleModal(id) {
-      const r = getRoleById(id);
-      if (!r) return;
-      sfx.tap();
-      document.getElementById('editRoleId').value = r.id;
-      document.getElementById('editRoleEmoji').value = r.emoji;
-      document.getElementById('editRoleName').value = r.name;
-      document.getElementById('editRolePoints').value = r.points;
-      document.getElementById('editRoleColor').value = r.color;
-      document.getElementById('editRoleModal').classList.remove('hidden');
-    }
-
-    function closeEditRoleModal() {
-      sfx.tap(); document.getElementById('editRoleModal').classList.add('hidden');
-    }
-
-    document.getElementById('editRoleForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const r = getRoleById(document.getElementById('editRoleId').value);
-      if (!r) return;
-      r.emoji = document.getElementById('editRoleEmoji').value.trim() || r.emoji;
-      r.name = document.getElementById('editRoleName').value.trim() || r.name;
-      r.points = Number(document.getElementById('editRolePoints').value) || 0;
-      r.color = document.getElementById('editRoleColor').value;
-      closeEditRoleModal(); saveState(); renderAll(); sfx.tap(); showToast(`Updated "${r.name}"`);
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      applyTheme();
+      if (state.soundEnabled) SoundFX.click();
     });
 
-    document.getElementById('btnRestoreRoles').addEventListener('click', () => {
-      showConfirm('Restore default roles?', 'Resets roles back to King, Minister, Police, and Kallan.', () => {
-        state.roles = getDefaultRoles(); state.currentDeal = null; state.allRevealed = false;
-        saveState(); renderAll(); showToast('Default roles restored!');
+    document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+    document.getElementById('btnTimerReset').addEventListener('click', () => {
+      SoundFX.click();
+      resetTimer(false);
+    });
+    document.getElementById('timerEnabledToggle').addEventListener('change', (e) => {
+      state.timer.enabled = e.target.checked;
+      if (!state.timer.enabled) stopTimerInterval();
+      saveState();
+      SoundFX.click();
+      renderTimerUI();
+    });
+    document.getElementById('btnSaveTimerDuration').addEventListener('click', () => {
+      const raw = Number(document.getElementById('timerDurationInput').value);
+      const clamped = Math.max(5, Math.min(600, Math.round(raw || 45)));
+      state.timer.duration = clamped;
+      saveState();
+      SoundFX.win();
+      resetTimer(false);
+      renderTimerUI();
+    });
+    document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.timerPreset) || 45;
+        state.timer.duration = val;
+        document.getElementById('timerDurationInput').value = val;
+        saveState();
+        SoundFX.click();
+        resetTimer(false);
+        renderTimerUI();
       });
     });
 
-    window._kpState = state;
-    window._kpRenderAll = renderAll;
-    loadState();
-    switchTab('play');
+    document.getElementById('btnShuffleDeal').addEventListener('click', handleShuffleDeal);
+    document.getElementById('btnRevealPoliceKallan').addEventListener('click', handleRevealPoliceKallan);
+    document.getElementById('btnRevealAll').addEventListener('click', handleRevealAll);
+    document.getElementById('btnPoliceCaught').addEventListener('click', () => applyOutcome('caught'));
+    document.getElementById('btnKallanEscaped').addEventListener('click', () => applyOutcome('escaped'));
+    document.getElementById('btnDiscardDeal').addEventListener('click', handleDiscardDeal);
+    document.getElementById('btnSaveRoundNext').addEventListener('click', handleSaveRoundNext);
+
+    document.getElementById('btnUndoRound').addEventListener('click', handleUndoRound);
+    document.getElementById('btnResetGame').addEventListener('click', handleResetGame);
+
+    document.getElementById('addPlayerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newPlayerName');
+      addPlayer(input.value);
+      input.value = '';
+    });
+
+    document.getElementById('btnQuickAddPlayer').addEventListener('click', () => {
+      addPlayer(`Player ${state.players.length + 1}`);
+    });
+
+    document.getElementById('btnAutoMatchRoles').addEventListener('click', () => {
+      const target = Math.max(state.players.length, 4);
+      while (state.roles.length < target) {
+        const idx = state.roles.length - 3;
+        state.roles.push({
+          id: `citizen_extra_${Date.now()}_${idx}`,
+          name: `Citizen ${idx}`,
+          emoji: '😇',
+          base: 250,
+          caughtDelta: 0,
+          escapedDelta: 0,
+          color: '#69db7c',
+          builtIn: false,
+        });
+      }
+      saveState();
+      SoundFX.click();
+      renderAll();
+    });
+
+    document.getElementById('btnDefaultRoles').addEventListener('click', () => {
+      state.roles = cloneDefaultRoles();
+      saveState();
+      SoundFX.click();
+      renderAll();
+    });
+
+    document.getElementById('addCustomRoleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emoji = (document.getElementById('customRoleEmoji').value || '🕵️').trim();
+      const name = (document.getElementById('customRoleName').value || '').trim();
+      if (!name) return;
+      const base = Number(document.getElementById('customRoleBase').value) || 0;
+      const caughtDelta = Number(document.getElementById('customRoleCaught').value) || 0;
+      const escapedDelta = Number(document.getElementById('customRoleEscaped').value) || 0;
+      const palette = ['#b197fc', '#f783ac', '#63e6be', '#ffa94d'];
+      state.roles.push({
+        id: `custom_${Date.now()}`,
+        name,
+        emoji,
+        base,
+        caughtDelta,
+        escapedDelta,
+        color: palette[state.roles.length % palette.length],
+        builtIn: false,
+      });
+      document.getElementById('customRoleName').value = '';
+      saveState();
+      SoundFX.click();
+      renderAll();
+    });
+
+    document.getElementById('openProfileModalBtn').addEventListener('click', () => {
+      SoundFX.click();
+      renderProfileUI();
+      document.getElementById('profileModal').classList.remove('hidden');
+    });
+    document.getElementById('closeProfileModalBtn').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('profileModal').classList.add('hidden');
+    });
+    document.querySelectorAll('.avatar-choice').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.profile.avatar = btn.dataset.avatar;
+        saveState();
+        SoundFX.click();
+        renderProfileUI();
+      });
+    });
+    document.getElementById('btnSaveProfile').addEventListener('click', () => {
+      const val = (document.getElementById('profileDisplayNameInput').value || '').trim();
+      if (val) {
+        state.profile.name = val;
+        if (!state.room.playerName) state.room.playerName = val;
+      }
+      saveState();
+      SoundFX.win();
+      renderAll();
+    });
+    document.getElementById('btnAddProfileToRoster').addEventListener('click', () => {
+      const val = (document.getElementById('profileDisplayNameInput').value || state.profile.name || '').trim();
+      if (!val) return;
+      state.profile.name = val;
+      if (!state.players.includes(val)) {
+        addPlayer(val);
+      } else {
+        saveState();
+        renderAll();
+      }
+      document.getElementById('profileModal').classList.add('hidden');
+    });
+
+    document.getElementById('openRoomModalBtn').addEventListener('click', () => {
+      SoundFX.click();
+      renderRoomUI();
+      document.getElementById('roomModal').classList.remove('hidden');
+    });
+    document.getElementById('closeRoomModalBtn').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('roomModal').classList.add('hidden');
+    });
+    document.getElementById('btnCopyRoomCode').addEventListener('click', async () => {
+      if (!state.room.code) return;
+      try {
+        await navigator.clipboard.writeText(state.room.code);
+        SoundFX.click();
+        showToast(`Copied room code: ${state.room.code}`, '#69db7c');
+      } catch (_) {
+        showToast(`Room code: ${state.room.code}`, '#ffd93d');
+      }
+    });
+
+    function openSheetsModal() {
+      document.getElementById('webhookUrlInput').value = state.sheets.webhookUrl || DEFAULT_WEBHOOK_URL;
+      document.getElementById('autoSyncToggle').checked = Boolean(state.sheets.autoSync);
+      document.getElementById('sheetsModal').classList.remove('hidden');
+    }
+    document.getElementById('openSheetsModalBtn').addEventListener('click', () => { SoundFX.click(); openSheetsModal(); });
+    document.getElementById('btnBoardOpenSheetsModal').addEventListener('click', () => { SoundFX.click(); openSheetsModal(); });
+    document.getElementById('closeSheetsModalBtn').addEventListener('click', () => {
+      SoundFX.click();
+      document.getElementById('sheetsModal').classList.add('hidden');
+    });
+    document.getElementById('btnBoardSyncSheet').addEventListener('click', () => syncToGoogleSheet(false));
+    document.getElementById('btnSyncNowModal').addEventListener('click', () => syncToGoogleSheet(false));
+    document.getElementById('btnTestWebhook').addEventListener('click', () => syncToGoogleSheet(true));
+
+    document.getElementById('btnCopySheets').addEventListener('click', async () => {
+      const tsv = buildTableTsv();
+      try {
+        await navigator.clipboard.writeText(tsv);
+        SoundFX.click();
+        showToast('Scoreboard copied as TSV! Paste directly into Google Sheets.', '#69db7c');
+      } catch (_) {
+        showToast('Unable to copy automatically on this browser.', '#ffa94d');
+      }
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const csv = buildTableCsv();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kallan_police_scores_r${state.rounds.length}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      SoundFX.click();
+    });
+
+    renderAll();
+  </script>
+
+  <!-- ==================== FIREBASE AUTH & FIRESTORE ROOM SYNC ==================== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      arrayUnion,
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB0HC0RCQYByMbsRmT7o2PO24nrkKPO65o",
+      authDomain: "kallanum-policeum-257a9.firebaseapp.com",
+      projectId: "kallanum-policeum-257a9",
+      storageBucket: "kallanum-policeum-257a9.firebasestorage.app",
+      messagingSenderId: "264989699879",
+      appId: "1:264989699879:web:cbe869b6833f8530d20302",
+      measurementId: "G-MYM216NHNF"
+    };
+
+    const APP_NAMESPACE = (MANUAL_FIREBASE_CONFIG.projectId || 'kallan-police').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let firebaseReady = false;
+
+    try {
+      app = initializeApp(MANUAL_FIREBASE_CONFIG);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      firebaseReady = true;
+
+      signInAnonymously(auth).catch((err) => {
+        console.warn('Anonymous sign-in notice:', err?.message || err);
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (user && !user.isAnonymous) {
+          state.profile.signedInGoogle = true;
+          state.profile.email = user.email || '';
+          state.profile.uid = user.uid || '';
+          if (user.displayName && (!state.profile.name || state.profile.name === 'Player 1')) {
+            state.profile.name = user.displayName;
+          }
+          saveState();
+        }
+        renderProfileUI();
+      });
+    } catch (err) {
+      console.error('Firebase init error:', err);
+      document.getElementById('profileAuthHint').textContent = `Firebase init error: ${err.message}`;
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', APP_NAMESPACE, 'public', 'data', 'kp_rooms', String(code).toUpperCase());
+    }
+
+    function subscribeToRoom(code) {
+      if (activeRoomUnsub) {
+        activeRoomUnsub();
+        activeRoomUnsub = null;
+      }
+      if (!firebaseReady || !db || !code) return;
+
+      activeRoomUnsub = onSnapshot(getRoomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (!data) return;
+
+        suppressRemoteSync = true;
+        if (Array.isArray(data.players) && data.players.length > 0) {
+          state.players = data.players;
+        }
+        if (Array.isArray(data.rounds)) {
+          state.rounds = data.rounds;
+        }
+        if (data.currentDeal !== undefined) {
+          state.currentDeal = data.currentDeal;
+        }
+        if (data.selectedOutcome !== undefined) {
+          state.selectedOutcome = data.selectedOutcome;
+        }
+        saveState();
+        renderAll();
+        suppressRemoteSync = false;
+      }, (err) => {
+        console.warn('Room listener error:', err);
+      });
+    }
+
+    window.pushRoomState = async function pushRoomState() {
+      if (suppressRemoteSync) return;
+      if (!firebaseReady || !db || !state.room || !state.room.code) return;
+      try {
+        await updateDoc(getRoomDocRef(state.room.code), {
+          players: state.players,
+          rounds: state.rounds,
+          currentDeal: state.currentDeal || null,
+          selectedOutcome: state.selectedOutcome || null,
+          updatedAt: Date.now(),
+        });
+      } catch (err) {
+        console.warn('Failed to push room state:', err);
+      }
+    };
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    document.getElementById('btnCreateRoom').addEventListener('click', async () => {
+      if (!firebaseReady || !db) {
+        showToast('Firebase is not initialized yet.', '#ff6b6b');
+        return;
+      }
+      const pName = (document.getElementById('roomPlayerNameInput').value || state.profile.name || 'Host').trim();
+      state.profile.name = pName;
+      state.room.playerName = pName;
+
+      if (!state.players.includes(pName)) {
+        state.players.push(pName);
+      }
+
+      const code = generateRoomCode();
+      state.room.code = code;
+      state.room.isHost = true;
+      saveState();
+
+      try {
+        await setDoc(getRoomDocRef(code), {
+          code,
+          hostName: pName,
+          players: state.players,
+          rounds: state.rounds,
+          currentDeal: state.currentDeal || null,
+          selectedOutcome: state.selectedOutcome || null,
+          createdAt: Date.now(),
+        });
+        subscribeToRoom(code);
+        SoundFX.win();
+        renderAll();
+      } catch (err) {
+        SoundFX.alert();
+        showToast(`Could not create room: ${err.message}`, '#ff6b6b');
+      }
+    });
+
+    document.getElementById('btnJoinRoom').addEventListener('click', async () => {
+      if (!firebaseReady || !db) {
+        showToast('Firebase is not initialized yet.', '#ff6b6b');
+        return;
+      }
+      const code = (document.getElementById('joinRoomCodeInput').value || '').trim().toUpperCase();
+      const pName = (document.getElementById('roomPlayerNameInput').value || state.profile.name || 'Player').trim();
+      if (!code) {
+        showToast('Enter a 4-letter room code.', '#ffa94d');
+        return;
+      }
+
+      state.profile.name = pName;
+      state.room.playerName = pName;
+
+      try {
+        const snap = await getDoc(getRoomDocRef(code));
+        if (!snap.exists()) {
+          SoundFX.alert();
+          showToast(`Room "${code}" not found.`, '#ff6b6b');
+          return;
+        }
+        const data = snap.data();
+        const updatedPlayers = Array.isArray(data.players) ? [...data.players] : [];
+        if (pName && !updatedPlayers.includes(pName)) {
+          updatedPlayers.push(pName);
+          await updateDoc(getRoomDocRef(code), {
+            players: arrayUnion(pName),
+            updatedAt: Date.now(),
+          });
+        }
+
+        state.room.code = code;
+        state.room.isHost = false;
+        state.players = updatedPlayers;
+        state.rounds = Array.isArray(data.rounds) ? data.rounds : [];
+        state.currentDeal = data.currentDeal || null;
+        state.selectedOutcome = data.selectedOutcome || null;
+        saveState();
+
+        subscribeToRoom(code);
+        SoundFX.win();
+        renderAll();
+        document.getElementById('roomModal').classList.add('hidden');
+      } catch (err) {
+        SoundFX.alert();
+        showToast(`Failed to join room: ${err.message}`, '#ff6b6b');
+      }
+    });
+
+    document.getElementById('btnLeaveRoom').addEventListener('click', () => {
+      if (activeRoomUnsub) {
+        activeRoomUnsub();
+        activeRoomUnsub = null;
+      }
+      state.room.code = '';
+      state.room.isHost = false;
+      saveState();
+      SoundFX.click();
+      renderAll();
+    });
+
+    document.getElementById('btnGoogleSignIn').addEventListener('click', async () => {
+      if (!firebaseReady || !auth) {
+        showToast('Firebase Auth is not ready.', '#ff6b6b');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        state.profile.signedInGoogle = true;
+        state.profile.email = user.email || '';
+        state.profile.uid = user.uid || '';
+        if (user.displayName) {
+          state.profile.name = user.displayName;
+          if (!state.room.playerName) state.room.playerName = user.displayName;
+        }
+        saveState();
+        SoundFX.win();
+        renderAll();
+      } catch (err) {
+        SoundFX.alert();
+        document.getElementById('profileAuthHint').textContent = `Google Sign-In error: ${err.message}`;
+      }
+    });
+
+    document.getElementById('btnSignOutAccount').addEventListener('click', async () => {
+      if (firebaseReady && auth) {
+        try {
+          await signOut(auth);
+          await signInAnonymously(auth);
+        } catch (_) {}
+      }
+      state.profile.signedInGoogle = false;
+      state.profile.email = '';
+      state.profile.uid = '';
+      saveState();
+      SoundFX.click();
+      renderAll();
+    });
+
+    if (state.room && state.room.code && firebaseReady) {
+      subscribeToRoom(state.room.code);
+    }
   </script>
 </body>
 </html>
